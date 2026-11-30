@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
@@ -36,12 +36,12 @@ fun EventStatus.labelRes(): Int = when (this) {
     EventStatus.IRRELEVANT -> R.string.status_irrelevant
 }
 
-/** 处理方式的图标：勾 / 人 / 日历取消 / 禁止 / 空心圆 */
+/** 处理方式的图标：勾 / 人 / X / 禁止 / 空心圆 */
 fun EventStatus.icon(): ImageVector = when (this) {
     EventStatus.NONE -> Icons.Outlined.RadioButtonUnchecked
     EventStatus.DONE -> Icons.Outlined.Check
     EventStatus.DONE_BY_OTHERS -> Icons.Outlined.Person
-    EventStatus.UNPLANNED -> Icons.Outlined.EventBusy
+    EventStatus.UNPLANNED -> Icons.Outlined.Close
     EventStatus.IRRELEVANT -> Icons.Outlined.Block
 }
 

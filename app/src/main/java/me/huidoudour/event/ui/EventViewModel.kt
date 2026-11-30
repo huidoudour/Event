@@ -77,7 +77,7 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** 设置/清除“到达于”时间（清除时传 null，时间戳随之消除） */
+    /** 标记/清除“到达于”时间（标记时传当前时间，清除时传 null，时间戳随之消除） */
     fun setEventArrivedAt(event: Event, arrivedAt: Long?) {
         runOnIo { repository.setArrivedAt(event, arrivedAt) }
     }

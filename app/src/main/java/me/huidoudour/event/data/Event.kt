@@ -17,7 +17,7 @@ data class Event(
     val status: EventStatus = EventStatus.NONE,
     /** 处理方式的设置时间戳；未标记时为 null */
     val statusAt: Long? = null,
-    /** 到达于：事件实际被处理/到达的时间；未设置时为 null，可由用户取消清除 */
+    /** 到达于：点击标记时记录当前时间；未标记时为 null，可取消清除 */
     val arrivedAt: Long? = null,
     /** 修改时间记录：每编辑一次事件（标题/描述/事件时间）就追加一条时间戳 */
     val editHistory: List<Long> = emptyList(),

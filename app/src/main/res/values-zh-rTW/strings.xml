@@ -198,10 +198,9 @@
     <!-- 到達於 -->
     <string name="arrived_at">到達於</string>
     <string name="arrived_at_not_set">未設定</string>
-    <string name="set_arrived_at">設定到達於</string>
     <string name="clear_arrived_at">清除到達於</string>
     <string name="arrived_at_cleared">已清除到達於</string>
-    <string name="arrived_at_changed_format">到達於已更新: %1$s</string>
+    <string name="arrived_at_changed_format">已標記到達於: %1$s</string>
     <string name="arrived_at_detail_format">到達於 %1$s</string>
 
 </resources>

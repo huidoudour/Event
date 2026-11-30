@@ -106,7 +106,6 @@ android {
     
     buildFeatures {
         compose = true
-        // 仅启用 resValues（构建时注入 base_version_name），不启用 buildConfig 以免额外生成 Java 源
         resValues = true
     }
 
@@ -160,7 +159,6 @@ androidComponents {
 }
 
 kotlin {
-    // 与 compileOptions / CI 保持一致，使用 JDK 21；避免 Gradle 再去下载 JDK 17
     jvmToolchain(21)
 }
 

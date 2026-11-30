@@ -197,10 +197,9 @@
     <!-- 到達 -->
     <string name="arrived_at">到達</string>
     <string name="arrived_at_not_set">未設定</string>
-    <string name="set_arrived_at">到達時刻を設定</string>
     <string name="clear_arrived_at">到達時刻をクリア</string>
     <string name="arrived_at_cleared">到達時刻をクリアしました</string>
-    <string name="arrived_at_changed_format">到達時刻を更新しました: %1$s</string>
+    <string name="arrived_at_changed_format">到達時刻を記録しました: %1$s</string>
     <string name="arrived_at_detail_format">到達 %1$s</string>
 
 </resources>

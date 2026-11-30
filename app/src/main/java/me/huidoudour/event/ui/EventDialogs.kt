@@ -679,7 +679,7 @@ fun EventStatusDialog(
     arrivedAt: Long?,
     onDismiss: () -> Unit,
     onStatusSelected: (EventStatus) -> Unit,
-    onSetArrivedAt: () -> Unit,
+    onMarkArrivedAt: () -> Unit,
     onClearArrivedAt: () -> Unit,
     @StringRes titleRes: Int = R.string.mark_status
 ) {
@@ -714,45 +714,59 @@ fun EventStatusDialog(
                     modifier = Modifier.padding(top = 4.dp),
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
-                // 到达于：属于事件标记的一部分，可设置时间，也可取消后彻底消除
+                // 到达于：与其它状态按钮同一套视觉样式，点击即记录当前时间；也可取消后彻底消除
+                val arrivedTint = MaterialTheme.colorScheme.primary
+                val arrivedContainer =
+                    arrivedTint.copy(alpha = if (isDarkColorScheme()) 0.24f else 0.14f)
                 Surface(
-                    onClick = onSetArrivedAt,
+                    onClick = onMarkArrivedAt,
                     shape = RoundedCornerShape(14.dp),
-                    color = longClickMenuContainerColor(),
+                    color = if (arrivedAt != null) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    } else {
+                        longClickMenuContainerColor()
+                    },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Schedule,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.arrived_at),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = if (arrivedAt != null) {
-                                    dateFormat.format(Date(arrivedAt))
-                                } else {
-                                    stringResource(R.string.arrived_at_not_set)
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(arrivedContainer, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Schedule,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = arrivedTint
                             )
                         }
-                        // 已设置时才显示清除按钮：取消后时间戳随之消除
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.arrived_at),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (arrivedAt != null) FontWeight.SemiBold else FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = if (arrivedAt != null) {
+                                dateFormat.format(Date(arrivedAt))
+                            } else {
+                                stringResource(R.string.arrived_at_not_set)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        // 已标记时才显示清除按钮：取消后时间戳随之消除
                         if (arrivedAt != null) {
+                            Spacer(Modifier.width(4.dp))
                             IconButton(
                                 onClick = onClearArrivedAt,
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Close,

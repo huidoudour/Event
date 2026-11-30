@@ -234,7 +234,6 @@ class MainActivity : BaseActivity() {
         var showBatchDelete by remember { mutableStateOf(false) }
         var showDateTime by remember { mutableStateOf<Event?>(null) }
         var showStatus by remember { mutableStateOf<Event?>(null) }
-        var showArrivedAt by remember { mutableStateOf<Event?>(null) }
         // 常驻通知：当前正被常驻的事件 id（用于长按菜单显示发起/取消）
         var activeNotificationEventId by remember { mutableStateOf<Long?>(null) }
         // 等待通知权限授予后再发起的事件
@@ -604,9 +603,19 @@ class MainActivity : BaseActivity() {
                         ).show()
                     }
                 },
-                onSetArrivedAt = {
-                    showStatus = null
-                    showArrivedAt = event
+                onMarkArrivedAt = {
+                    // 与其它标记一致：标记时间就是当前时间，不弹时间选择器
+                    val now = System.currentTimeMillis()
+                    viewModel.setEventArrivedAt(event, now)
+                    Toast.makeText(
+                        this,
+                        getString(
+                            R.string.arrived_at_changed_format,
+                            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                                .format(Date(now))
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 },
                 onClearArrivedAt = {
                     viewModel.setEventArrivedAt(event, null)
@@ -678,63 +687,6 @@ class MainActivity : BaseActivity() {
             datePicker.setOnDismissListener { showDateTime = null }
             datePicker.show()
             datePicker.tintButtons()
-        }
-
-        showArrivedAt?.let { event ->
-            // 与“修改日期时间”一致：系统选择器按钮不跟随 Compose 主题，弹出后统一染色
-            val pickerAccent = MaterialTheme.colorScheme.primary.toArgb()
-            fun AlertDialog.tintArrivalButtons() {
-                getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(pickerAccent)
-                getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(pickerAccent)
-                getButton(DialogInterface.BUTTON_NEUTRAL)?.setTextColor(pickerAccent)
-            }
-            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-            val cal = Calendar.getInstance()
-            cal.timeInMillis = event.arrivedAt ?: System.currentTimeMillis()
-            val datePicker = DatePickerDialog(
-                this,
-                { _, y, m, d ->
-                    cal.set(Calendar.YEAR, y)
-                    cal.set(Calendar.MONTH, m)
-                    cal.set(Calendar.DAY_OF_MONTH, d)
-                    val timePicker = TimePickerDialog(this, { _, h, mi ->
-                        cal.set(Calendar.HOUR_OF_DAY, h)
-                        cal.set(Calendar.MINUTE, mi)
-                        cal.set(Calendar.SECOND, 0)
-                        viewModel.setEventArrivedAt(event, cal.timeInMillis)
-                        Toast.makeText(
-                            this,
-                            getString(
-                                R.string.arrived_at_changed_format,
-                                sdf.format(Date(cal.timeInMillis))
-                            ),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true)
-                    timePicker.setTitle(getString(R.string.arrived_at))
-                    // 已设置时提供“清除到达于”：取消后时间戳随之消除
-                    if (event.arrivedAt != null) {
-                        timePicker.setButton(
-                            DialogInterface.BUTTON_NEUTRAL,
-                            getString(R.string.clear_arrived_at)
-                        ) { _, _ ->
-                            viewModel.setEventArrivedAt(event, null)
-                            Toast.makeText(
-                                this,
-                                R.string.arrived_at_cleared,
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                    timePicker.show()
-                    timePicker.tintArrivalButtons()
-                },
-                cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
-            )
-            datePicker.setTitle(getString(R.string.set_arrived_at))
-            datePicker.setOnDismissListener { showArrivedAt = null }
-            datePicker.show()
-            datePicker.tintArrivalButtons()
         }
 
         if (showClear) {

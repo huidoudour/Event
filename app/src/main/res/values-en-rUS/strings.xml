@@ -197,10 +197,9 @@
     <!-- Arrived at -->
     <string name="arrived_at">Arrived at</string>
     <string name="arrived_at_not_set">Not set</string>
-    <string name="set_arrived_at">Set arrived time</string>
     <string name="clear_arrived_at">Clear arrived time</string>
     <string name="arrived_at_cleared">Arrived time cleared</string>
-    <string name="arrived_at_changed_format">Arrived time updated: %1$s</string>
+    <string name="arrived_at_changed_format">Arrived time marked: %1$s</string>
     <string name="arrived_at_detail_format">Arrived at %1$s</string>
 
 </resources>
