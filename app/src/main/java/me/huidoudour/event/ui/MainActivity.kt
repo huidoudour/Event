@@ -1,5 +1,6 @@
 package me.huidoudour.event.ui
 
+import android.Manifest
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -13,6 +14,7 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,8 +69,10 @@ import me.huidoudour.event.R
 import me.huidoudour.event.data.DataImportExportHelper
 import me.huidoudour.event.data.Event
 import me.huidoudour.event.data.EventStatus
+import me.huidoudour.event.data.isCompletion
 import me.huidoudour.event.ui.components.PredictiveBackPage
 import me.huidoudour.event.util.BaseActivity
+import me.huidoudour.event.util.OngoingEventNotification
 import me.huidoudour.event.util.ThemeHelper
 import me.huidoudour.event.util.ViewModeHelper
 import java.io.File
@@ -230,6 +234,11 @@ class MainActivity : BaseActivity() {
         var showBatchDelete by remember { mutableStateOf(false) }
         var showDateTime by remember { mutableStateOf<Event?>(null) }
         var showStatus by remember { mutableStateOf<Event?>(null) }
+        var showArrivedAt by remember { mutableStateOf<Event?>(null) }
+        // 常驻通知：当前正被常驻的事件 id（用于长按菜单显示发起/取消）
+        var activeNotificationEventId by remember { mutableStateOf<Long?>(null) }
+        // 等待通知权限授予后再发起的事件
+        var pendingNotificationEvent by remember { mutableStateOf<Event?>(null) }
         var multiSelect by remember { mutableStateOf(false) }
         var selIds by remember { mutableStateOf(setOf<Long>()) }
         // 新增完成后把该 ID 交给列表：滚动到新条目，并仅在卡片模式播放一次进入动画。
@@ -259,6 +268,66 @@ class MainActivity : BaseActivity() {
         // 动画期间吞掉输入，保证每次切换都完整走一遍过渡
         var viewSwitchLoading by remember { mutableStateOf(false) }
         val viewSwitchScope = rememberCoroutineScope()
+
+        // 通知权限（Android 13+）：授予后继续发起刚点击的常驻通知
+        val notificationPermissionLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            val event = pendingNotificationEvent
+            pendingNotificationEvent = null
+            if (event == null) return@rememberLauncherForActivityResult
+            when {
+                !granted -> Toast.makeText(
+                    context,
+                    R.string.notification_permission_denied,
+                    Toast.LENGTH_LONG
+                ).show()
+
+                OngoingEventNotification.show(context, event) -> {
+                    activeNotificationEventId = event.id
+                    Toast.makeText(
+                        context,
+                        R.string.ongoing_notification_started,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
+                else -> Toast.makeText(
+                    context,
+                    R.string.ongoing_notification_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        // 长按菜单入口：未发起则发起；已发起同一事件则取消；发起其它事件会替换旧通知
+        val toggleOngoingNotification: (Event) -> Unit = { event ->
+            if (OngoingEventNotification.isActiveFor(context, event.id)) {
+                OngoingEventNotification.cancel(context)
+                activeNotificationEventId = null
+                Toast.makeText(
+                    context,
+                    R.string.ongoing_notification_cancelled,
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else if (!OngoingEventNotification.hasPermission(context)) {
+                pendingNotificationEvent = event
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else if (OngoingEventNotification.show(context, event)) {
+                activeNotificationEventId = event.id
+                Toast.makeText(
+                    context,
+                    R.string.ongoing_notification_started,
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    context,
+                    R.string.ongoing_notification_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
 
         // 多选模式下系统返回键先退出批量管理，再次按返回才退出应用；
         // 叠加页面打开时由叠加页面自己接管（后注册的返回回调优先响应）
@@ -343,6 +412,8 @@ class MainActivity : BaseActivity() {
                     }
                 },
                 onEventLongClick = { event ->
+                    // 每次打开长按菜单前同步一次常驻通知状态（可能在别处被完成标记/删除而取消）
+                    activeNotificationEventId = OngoingEventNotification.activeEventId(context)
                     showMenu = event
                 },
                 onToggleSelection = { id ->
@@ -512,19 +583,34 @@ class MainActivity : BaseActivity() {
             EventDetailDialog(event = event, onDismiss = { showDetail = null })
         }
 
-        showStatus?.let { event ->
+        // 用列表中的最新快照驱动标记对话框，确保“到达于”清除后立即消失
+        showStatus?.let { snapshot ->
+            val event = events.firstOrNull { it.id == snapshot.id } ?: snapshot
             EventStatusDialog(
                 currentStatus = event.status,
+                arrivedAt = event.arrivedAt,
                 onDismiss = { showStatus = null },
                 onStatusSelected = { status ->
                     if (status != event.status) {
                         viewModel.setEventStatus(event, status)
+                        // 标记完成会消除常驻通知，同步菜单状态
+                        if (status.isCompletion() && activeNotificationEventId == event.id) {
+                            activeNotificationEventId = null
+                        }
                         Toast.makeText(
                             this,
                             getString(R.string.event_status_changed_format, getString(status.labelRes())),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
+                },
+                onSetArrivedAt = {
+                    showStatus = null
+                    showArrivedAt = event
+                },
+                onClearArrivedAt = {
+                    viewModel.setEventArrivedAt(event, null)
+                    Toast.makeText(this, R.string.arrived_at_cleared, Toast.LENGTH_SHORT).show()
                 }
             )
         }
@@ -532,6 +618,7 @@ class MainActivity : BaseActivity() {
         showMenu?.let { event ->
             EventLongClickMenu(
                 event = event,
+                notificationActive = activeNotificationEventId == event.id,
                 onDismiss = { showMenu = null },
                 onChangeTime = {
                     showDateTime = event
@@ -541,6 +628,9 @@ class MainActivity : BaseActivity() {
                 },
                 onChangeStatus = {
                     showStatus = event
+                },
+                onToggleNotification = {
+                    toggleOngoingNotification(event)
                 },
                 onDelete = {
                     showDelete = event
@@ -588,6 +678,63 @@ class MainActivity : BaseActivity() {
             datePicker.setOnDismissListener { showDateTime = null }
             datePicker.show()
             datePicker.tintButtons()
+        }
+
+        showArrivedAt?.let { event ->
+            // 与“修改日期时间”一致：系统选择器按钮不跟随 Compose 主题，弹出后统一染色
+            val pickerAccent = MaterialTheme.colorScheme.primary.toArgb()
+            fun AlertDialog.tintArrivalButtons() {
+                getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(pickerAccent)
+                getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(pickerAccent)
+                getButton(DialogInterface.BUTTON_NEUTRAL)?.setTextColor(pickerAccent)
+            }
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+            val cal = Calendar.getInstance()
+            cal.timeInMillis = event.arrivedAt ?: System.currentTimeMillis()
+            val datePicker = DatePickerDialog(
+                this,
+                { _, y, m, d ->
+                    cal.set(Calendar.YEAR, y)
+                    cal.set(Calendar.MONTH, m)
+                    cal.set(Calendar.DAY_OF_MONTH, d)
+                    val timePicker = TimePickerDialog(this, { _, h, mi ->
+                        cal.set(Calendar.HOUR_OF_DAY, h)
+                        cal.set(Calendar.MINUTE, mi)
+                        cal.set(Calendar.SECOND, 0)
+                        viewModel.setEventArrivedAt(event, cal.timeInMillis)
+                        Toast.makeText(
+                            this,
+                            getString(
+                                R.string.arrived_at_changed_format,
+                                sdf.format(Date(cal.timeInMillis))
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true)
+                    timePicker.setTitle(getString(R.string.arrived_at))
+                    // 已设置时提供“清除到达于”：取消后时间戳随之消除
+                    if (event.arrivedAt != null) {
+                        timePicker.setButton(
+                            DialogInterface.BUTTON_NEUTRAL,
+                            getString(R.string.clear_arrived_at)
+                        ) { _, _ ->
+                            viewModel.setEventArrivedAt(event, null)
+                            Toast.makeText(
+                                this,
+                                R.string.arrived_at_cleared,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    timePicker.show()
+                    timePicker.tintArrivalButtons()
+                },
+                cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
+            )
+            datePicker.setTitle(getString(R.string.set_arrived_at))
+            datePicker.setOnDismissListener { showArrivedAt = null }
+            datePicker.show()
+            datePicker.tintArrivalButtons()
         }
 
         if (showClear) {
@@ -747,6 +894,8 @@ class MainActivity : BaseActivity() {
                     .subscribeBy(
                         onSuccess = { success ->
                             if (success) {
+                                // 导入会覆盖数据库，旧事件对应的常驻通知不再可信，直接消除
+                                OngoingEventNotification.cancel(this)
                                 Toast.makeText(this, R.string.import_success, Toast.LENGTH_SHORT).show()
                             } else {
                                 Toast.makeText(this, R.string.import_failed, Toast.LENGTH_SHORT).show()

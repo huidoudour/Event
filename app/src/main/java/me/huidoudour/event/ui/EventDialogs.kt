@@ -22,12 +22,17 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -383,6 +388,17 @@ fun EventDetailDialog(
                         style = MaterialTheme.typography.labelSmall,
                         color = status.tint()
                     )
+                    // 到达于：单独一行展示；用户取消清除后这一行随之消失
+                    event.arrivedAt?.let { arrivedAt ->
+                        Text(
+                            text = stringResource(
+                                R.string.arrived_at_detail_format,
+                                dateFormat.format(Date(arrivedAt))
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
                 OutlinedButton(
                     onClick = onDismiss,
@@ -402,10 +418,12 @@ fun EventDetailDialog(
 @Composable
 fun EventLongClickMenu(
     event: Event,
+    notificationActive: Boolean,
     onDismiss: () -> Unit,
     onChangeTime: () -> Unit,
     onEdit: () -> Unit,
     onChangeStatus: () -> Unit,
+    onToggleNotification: () -> Unit,
     onDelete: () -> Unit
 ) {
     AlertDialog(
@@ -441,6 +459,27 @@ fun EventLongClickMenu(
                     label = stringResource(R.string.mark_status),
                     trailing = stringResource(event.status.labelRes()),
                     onClick = { onDismiss(); onChangeStatus() }
+                )
+                // 常驻通知：同一时间只保留一条，已发起时再次点击可取消
+                LongClickMenuItem(
+                    icon = if (notificationActive) {
+                        Icons.Outlined.NotificationsOff
+                    } else {
+                        Icons.Outlined.NotificationsActive
+                    },
+                    label = stringResource(
+                        if (notificationActive) {
+                            R.string.cancel_ongoing_notification
+                        } else {
+                            R.string.start_ongoing_notification
+                        }
+                    ),
+                    trailing = if (notificationActive) {
+                        stringResource(R.string.ongoing_notification_active)
+                    } else {
+                        null
+                    },
+                    onClick = { onDismiss(); onToggleNotification() }
                 )
                 LongClickMenuItem(
                     icon = Icons.Outlined.Delete,
@@ -637,10 +676,14 @@ fun BatchDeleteConfirmDialog(
 @Composable
 fun EventStatusDialog(
     currentStatus: EventStatus,
+    arrivedAt: Long?,
     onDismiss: () -> Unit,
     onStatusSelected: (EventStatus) -> Unit,
+    onSetArrivedAt: () -> Unit,
+    onClearArrivedAt: () -> Unit,
     @StringRes titleRes: Int = R.string.mark_status
 ) {
+    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         // 与长按菜单一致：撑满对话框窗口，避免 API 29 上内容偏左
@@ -653,7 +696,10 @@ fun EventStatusDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 eventStatusPickerOrder.forEach { status ->
                     StatusOptionRow(
                         status = status,
@@ -663,6 +709,60 @@ fun EventStatusDialog(
                             onDismiss()
                         }
                     )
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                // 到达于：属于事件标记的一部分，可设置时间，也可取消后彻底消除
+                Surface(
+                    onClick = onSetArrivedAt,
+                    shape = RoundedCornerShape(14.dp),
+                    color = longClickMenuContainerColor(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.arrived_at),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = if (arrivedAt != null) {
+                                    dateFormat.format(Date(arrivedAt))
+                                } else {
+                                    stringResource(R.string.arrived_at_not_set)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        // 已设置时才显示清除按钮：取消后时间戳随之消除
+                        if (arrivedAt != null) {
+                            IconButton(
+                                onClick = onClearArrivedAt,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Close,
+                                    contentDescription = stringResource(R.string.clear_arrived_at),
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
         },

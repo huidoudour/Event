@@ -33,6 +33,14 @@ enum class EventStatus {
 }
 
 /**
+ * 是否属于“已经了结”的完成类处理方式。
+ *
+ * 已完成与他人完成都会让事件不再需要常驻提醒，因此两者都会消除常驻通知。
+ */
+fun EventStatus.isCompletion(): Boolean =
+    this == EventStatus.DONE || this == EventStatus.DONE_BY_OTHERS
+
+/**
  * 处理方式的一次历史记录：被替换下来的旧状态及其设置时间。
  *
  * 事件状态每变更一次就向 [Event.statusHistory] 追加一条，详情页以删除线展示，

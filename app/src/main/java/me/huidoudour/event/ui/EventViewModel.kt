@@ -17,6 +17,8 @@ import me.huidoudour.event.data.Event
 import me.huidoudour.event.data.EventDatabase
 import me.huidoudour.event.data.EventRepository
 import me.huidoudour.event.data.EventStatus
+import me.huidoudour.event.data.isCompletion
+import me.huidoudour.event.util.OngoingEventNotification
 
 class EventViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -68,17 +70,40 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateEvent(event: Event) {
-        runOnIo { repository.update(event) }
+        runOnIo {
+            // 标题/正文被编辑后立即刷新正在常驻的通知；未发起时 refreshIfActive 不做任何事
+            val updated = repository.update(event)
+            OngoingEventNotification.refreshIfActive(getApplication<Application>(), updated)
+        }
+    }
+
+    /** 设置/清除“到达于”时间（清除时传 null，时间戳随之消除） */
+    fun setEventArrivedAt(event: Event, arrivedAt: Long?) {
+        runOnIo { repository.setArrivedAt(event, arrivedAt) }
     }
 
     /** 设置事件的处理方式（标记时同时记录设置时间） */
     fun setEventStatus(event: Event, status: EventStatus) {
-        runOnIo { repository.setStatus(event, status) }
+        runOnIo {
+            repository.setStatus(event, status)
+            // 标记完成后消除该事件的常驻通知，直到下一次发起
+            if (status.isCompletion()) {
+                OngoingEventNotification.cancelIfActive(getApplication<Application>(), event.id)
+            }
+        }
     }
 
     /** 批量设置处理方式（调用方应先过滤掉状态未变化的事件） */
     fun setEventsStatus(events: List<Event>, status: EventStatus) {
-        runOnIo { repository.setStatus(events, status) }
+        runOnIo {
+            repository.setStatus(events, status)
+            if (status.isCompletion()) {
+                OngoingEventNotification.cancelIfActive(
+                    getApplication<Application>(),
+                    events.map { it.id }
+                )
+            }
+        }
     }
 
     fun refreshEvents() {
@@ -86,15 +111,24 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteEvent(event: Event) {
-        runOnIo { repository.delete(event) }
+        runOnIo {
+            repository.delete(event)
+            OngoingEventNotification.cancelIfActive(getApplication<Application>(), event.id)
+        }
     }
 
     fun deleteAllEvents() {
-        runOnIo { repository.deleteAll() }
+        runOnIo {
+            repository.deleteAll()
+            OngoingEventNotification.cancel(getApplication<Application>())
+        }
     }
 
     fun deleteEventsByIds(ids: List<Long>) {
-        runOnIo { repository.deleteByIds(ids) }
+        runOnIo {
+            repository.deleteByIds(ids)
+            OngoingEventNotification.cancelIfActive(getApplication<Application>(), ids)
+        }
     }
 
     fun getRepository(): EventRepository = repository

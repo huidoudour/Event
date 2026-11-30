@@ -182,4 +182,25 @@
     <string name="completed_selected_format">%1$d 件を完了にしました</string>
     <string name="selected_all_done">選択したイベントはすべて完了済みです</string>
 
+    <!-- 常駐通知 -->
+    <string name="ongoing_notification_channel_name">イベント常駐通知</string>
+    <string name="ongoing_notification_channel_desc">選択したイベントを完了にするまで通知バーに常駐させます。</string>
+    <string name="notification_no_description">説明なし</string>
+    <string name="start_ongoing_notification">常駐通知を開始</string>
+    <string name="cancel_ongoing_notification">常駐通知を停止</string>
+    <string name="ongoing_notification_active">常駐中</string>
+    <string name="ongoing_notification_started">常駐通知を開始しました</string>
+    <string name="ongoing_notification_cancelled">常駐通知を停止しました</string>
+    <string name="ongoing_notification_failed">常駐通知を表示できません（通知が無効の可能性があります）</string>
+    <string name="notification_permission_denied">通知の許可がありません</string>
+
+    <!-- 到達 -->
+    <string name="arrived_at">到達</string>
+    <string name="arrived_at_not_set">未設定</string>
+    <string name="set_arrived_at">到達時刻を設定</string>
+    <string name="clear_arrived_at">到達時刻をクリア</string>
+    <string name="arrived_at_cleared">到達時刻をクリアしました</string>
+    <string name="arrived_at_changed_format">到達時刻を更新しました: %1$s</string>
+    <string name="arrived_at_detail_format">到達 %1$s</string>
+
 </resources>

@@ -17,6 +17,8 @@ data class Event(
     val status: EventStatus = EventStatus.NONE,
     /** 处理方式的设置时间戳；未标记时为 null */
     val statusAt: Long? = null,
+    /** 到达于：事件实际被处理/到达的时间；未设置时为 null，可由用户取消清除 */
+    val arrivedAt: Long? = null,
     /** 修改时间记录：每编辑一次事件（标题/描述/事件时间）就追加一条时间戳 */
     val editHistory: List<Long> = emptyList(),
     /** 处理方式变更记录：每切换一次状态就追加被替换下来的旧状态 */
@@ -42,6 +44,7 @@ data class Event(
                 description == event.description &&
                 status == event.status &&
                 statusAt == event.statusAt &&
+                arrivedAt == event.arrivedAt &&
                 editHistory == event.editHistory &&
                 statusHistory == event.statusHistory
     }
@@ -49,7 +52,7 @@ data class Event(
     override fun hashCode(): Int {
         return Objects.hash(
             id, title, description, eventTime, createdAt, updatedAt,
-            status, statusAt, editHistory, statusHistory
+            status, statusAt, arrivedAt, editHistory, statusHistory
         )
     }
 }

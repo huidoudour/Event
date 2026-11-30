@@ -10,6 +10,8 @@
         tools:node="remove" />
     <!-- 检查更新：访问 GitHub Releases -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 常驻通知（Android 13+ 运行时申请） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <queries>
         <package android:name="me.huidoudour.file.manager" />
     </queries>

@@ -48,13 +48,24 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
     /** 批量插入（用于导入等场景），Room 会在单个事务中完成 */
     fun insertAll(events: List<Event>) = eventDao.insertAll(events)
 
-    fun update(event: Event) {
+    /** 更新事件内容，返回实际写库的副本（供调用方刷新常驻通知等） */
+    fun update(event: Event): Event {
         val now = System.currentTimeMillis()
+        val updated = event.copy(
+            updatedAt = now,
+            // 每编辑一次追加一条修改记录，详情页按顺序逐条展示
+            editHistory = event.editHistory + now
+        )
+        eventDao.update(updated)
+        return updated
+    }
+
+    /** 设置/清除“到达于”时间：清除时传 null，时间戳随之消除 */
+    fun setArrivedAt(event: Event, arrivedAt: Long?) {
         eventDao.update(
             event.copy(
-                updatedAt = now,
-                // 每编辑一次追加一条修改记录，详情页按顺序逐条展示
-                editHistory = event.editHistory + now
+                arrivedAt = arrivedAt,
+                updatedAt = System.currentTimeMillis()
             )
         )
     }

@@ -182,4 +182,25 @@
     <string name="completed_selected_format">Отмечено как выполненное: %1$d</string>
     <string name="selected_all_done">Все выбранные события уже выполнены</string>
 
+    <!-- Постоянное уведомление -->
+    <string name="ongoing_notification_channel_name">Постоянное уведомление события</string>
+    <string name="ongoing_notification_channel_desc">Держит выбранное событие в панели уведомлений до отметки о выполнении.</string>
+    <string name="notification_no_description">Без описания</string>
+    <string name="start_ongoing_notification">Закрепить постоянное уведомление</string>
+    <string name="cancel_ongoing_notification">Остановить постоянное уведомление</string>
+    <string name="ongoing_notification_active">Закреплено</string>
+    <string name="ongoing_notification_started">Постоянное уведомление закреплено</string>
+    <string name="ongoing_notification_cancelled">Постоянное уведомление остановлено</string>
+    <string name="ongoing_notification_failed">Не удалось показать уведомление (возможно, уведомления отключены)</string>
+    <string name="notification_permission_denied">Нет разрешения на уведомления</string>
+
+    <!-- Прибытие -->
+    <string name="arrived_at">Прибытие</string>
+    <string name="arrived_at_not_set">Не задано</string>
+    <string name="set_arrived_at">Задать время прибытия</string>
+    <string name="clear_arrived_at">Очистить время прибытия</string>
+    <string name="arrived_at_cleared">Время прибытия очищено</string>
+    <string name="arrived_at_changed_format">Время прибытия обновлено: %1$s</string>
+    <string name="arrived_at_detail_format">Прибытие %1$s</string>
+
 </resources>

@@ -182,4 +182,25 @@
     <string name="completed_selected_format">Marked %1$d item(s) as done</string>
     <string name="selected_all_done">All selected events are already done</string>
 
+    <!-- Ongoing notification -->
+    <string name="ongoing_notification_channel_name">Event ongoing notification</string>
+    <string name="ongoing_notification_channel_desc">Keeps the selected event pinned in the notification shade until it is marked done.</string>
+    <string name="notification_no_description">No description</string>
+    <string name="start_ongoing_notification">Pin as ongoing notification</string>
+    <string name="cancel_ongoing_notification">Stop ongoing notification</string>
+    <string name="ongoing_notification_active">Pinned</string>
+    <string name="ongoing_notification_started">Ongoing notification pinned</string>
+    <string name="ongoing_notification_cancelled">Ongoing notification stopped</string>
+    <string name="ongoing_notification_failed">Unable to show the ongoing notification (notifications may be disabled)</string>
+    <string name="notification_permission_denied">Notification permission denied</string>
+
+    <!-- Arrived at -->
+    <string name="arrived_at">Arrived at</string>
+    <string name="arrived_at_not_set">Not set</string>
+    <string name="set_arrived_at">Set arrived time</string>
+    <string name="clear_arrived_at">Clear arrived time</string>
+    <string name="arrived_at_cleared">Arrived time cleared</string>
+    <string name="arrived_at_changed_format">Arrived time updated: %1$s</string>
+    <string name="arrived_at_detail_format">Arrived at %1$s</string>
+
 </resources>
