@@ -8,8 +8,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val baseVersionName = "2.1"
-val backVersionCode = 144
+val baseVersionName = "2.2"
+val backVersionCode = 168
 
 fun Project.gitCommitCount(): Int = try {
     providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
