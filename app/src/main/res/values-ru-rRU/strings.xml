@@ -14,7 +14,10 @@
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
     <string name="edit">Редактировать</string>
+    <string name="edit_title">Заголовок</string>
+    <string name="edit_description">Описание</string>
     <string name="delete">Удалить</string>
+    <string name="delete_event">Удалить событие</string>
     <string name="clear_all">Очистить все</string>
     <string name="confirm_delete">Подтвердить удаление</string>
     <string name="delete_confirmation_message">Это действие нельзя отменить. Введите \"d\" для подтверждения удаления.</string>
@@ -93,7 +96,7 @@
     <string name="exit_multi_select_first">Сначала выйдите из режима пакетного управления</string>
 
     <!-- Дата и время -->
-    <string name="change_datetime">Изменить дату и время</string>
+    <string name="change_datetime">Изменить время</string>
 
     <!-- Переключение языка -->
     <string name="language_changed">Язык изменён</string>
@@ -178,6 +181,10 @@
     <string name="event_status_value_format">%1$s</string>
     <string name="event_status_detail_format">%1$s %2$s</string>
     <string name="event_status_changed_format">Отмечено: %1$s</string>
+    <string name="lock_status">Блокировать</string>
+    <string name="lock_status_confirm_title">Заблокировать статус</string>
+    <string name="lock_status_confirm_message">После блокировки нельзя будет изменить статус и время прибытия. Заблокировать?</string>
+    <string name="status_locked_toast">Статус заблокирован, изменение невозможно</string>
     <string name="complete_selected">Завершить выбранные</string>
     <string name="completed_selected_format">Отмечено как выполненное: %1$d</string>
     <string name="selected_all_done">Все выбранные события уже выполнены</string>
@@ -186,13 +193,13 @@
     <string name="ongoing_notification_channel_name">Постоянное уведомление события</string>
     <string name="ongoing_notification_channel_desc">Держит выбранное событие в панели уведомлений до отметки о выполнении.</string>
     <string name="notification_no_description">Без описания</string>
-    <string name="start_ongoing_notification">Закрепить постоянное уведомление</string>
-    <string name="cancel_ongoing_notification">Остановить постоянное уведомление</string>
+    <string name="start_ongoing_notification">Запустить уведомление</string>
+    <string name="cancel_ongoing_notification">Остановить уведомление</string>
     <string name="ongoing_notification_active">Закреплено</string>
     <string name="ongoing_notification_started">Постоянное уведомление закреплено</string>
     <string name="ongoing_notification_cancelled">Постоянное уведомление остановлено</string>
     <string name="ongoing_notification_failed">Не удалось показать уведомление (возможно, уведомления отключены)</string>
-    <string name="ongoing_notification_completed_blocked">Завершённые события не могут запускать постоянное уведомление</string>
+    <string name="ongoing_notification_final_blocked">События в конечном состоянии не могут запускать постоянное уведомление</string>
     <string name="notification_permission_denied">Нет разрешения на уведомления</string>
 
     <!-- Прибытие -->

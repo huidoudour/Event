@@ -14,7 +14,10 @@
     <string name="save">保存</string>
     <string name="cancel">キャンセル</string>
     <string name="edit">編集</string>
+    <string name="edit_title">タイトル</string>
+    <string name="edit_description">本文</string>
     <string name="delete">削除</string>
+    <string name="delete_event">イベントを削除</string>
     <string name="clear_all">すべてクリア</string>
     <string name="confirm_delete">削除の確認</string>
     <string name="delete_confirmation_message">この操作は元に戻せません。削除を確認するには \"d\" と入力してください。</string>
@@ -93,7 +96,7 @@
     <string name="exit_multi_select_first">まずバッチ管理モードを終了してください</string>
 
     <!-- 日付と時刻 -->
-    <string name="change_datetime">日時を変更</string>
+    <string name="change_datetime">時間を変更</string>
 
     <!-- 言語切り替え -->
     <string name="language_changed">言語が変更されました</string>
@@ -178,6 +181,10 @@
     <string name="event_status_value_format">%1$s</string>
     <string name="event_status_detail_format">%1$s %2$s</string>
     <string name="event_status_changed_format">「%1$s」に変更しました</string>
+    <string name="lock_status">ロック</string>
+    <string name="lock_status_confirm_title">ステータスをロック</string>
+    <string name="lock_status_confirm_message">ロックすると処理方式と到達時刻は変更できなくなります。ロックしますか？</string>
+    <string name="status_locked_toast">ステータスをロックしました。変更できません</string>
     <string name="complete_selected">選択項目を完了</string>
     <string name="completed_selected_format">%1$d 件を完了にしました</string>
     <string name="selected_all_done">選択したイベントはすべて完了済みです</string>
@@ -186,13 +193,13 @@
     <string name="ongoing_notification_channel_name">イベント常駐通知</string>
     <string name="ongoing_notification_channel_desc">選択したイベントを完了にするまで通知バーに常駐させます。</string>
     <string name="notification_no_description">説明なし</string>
-    <string name="start_ongoing_notification">常駐通知を開始</string>
-    <string name="cancel_ongoing_notification">常駐通知を停止</string>
+    <string name="start_ongoing_notification">通知を開始</string>
+    <string name="cancel_ongoing_notification">通知を停止</string>
     <string name="ongoing_notification_active">常駐中</string>
     <string name="ongoing_notification_started">常駐通知を開始しました</string>
     <string name="ongoing_notification_cancelled">常駐通知を停止しました</string>
     <string name="ongoing_notification_failed">常駐通知を表示できません（通知が無効の可能性があります）</string>
-    <string name="ongoing_notification_completed_blocked">完了済みのイベントは常駐通知を開始できません</string>
+    <string name="ongoing_notification_final_blocked">終了状態のイベントは常駐通知を開始できません</string>
     <string name="notification_permission_denied">通知の許可がありません</string>
 
     <!-- 到達 -->

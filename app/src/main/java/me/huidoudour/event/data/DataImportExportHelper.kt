@@ -37,6 +37,8 @@ class DataImportExportHelper(private val context: Context) {
                 // 处理方式；未标记时不写入设置时间，避免空值语义不明确
                 obj.put(KEY_STATUS, event.status.name)
                 event.statusAt?.let { obj.put(KEY_STATUS_AT, DATE_FORMAT.get()!!.format(Date(it))) }
+                // 状态锁定：已最终确认的处理方式，旧版本读取时忽略该字段
+                if (event.statusLocked) obj.put(KEY_STATUS_LOCKED, true)
                 // 到达于：未设置时不写入，读取时缺失即视为未设置
                 event.arrivedAt?.let { obj.put(KEY_ARRIVED_AT, DATE_FORMAT.get()!!.format(Date(it))) }
                 // 到达于撤销记录：被撤销过的时间戳，按撤销顺序保存
@@ -175,6 +177,7 @@ class DataImportExportHelper(private val context: Context) {
                         updatedAt = updatedAt,
                         status = status,
                         statusAt = statusAt,
+                        statusLocked = obj.optBoolean(KEY_STATUS_LOCKED, false),
                         arrivedAt = parseOptionalTime(obj, KEY_ARRIVED_AT)
                             ?: obj.optLong("arrivedAt", 0L).takeIf { it > 0 },
                         arrivedHistory = parseArrivedHistory(obj),
@@ -365,6 +368,7 @@ class DataImportExportHelper(private val context: Context) {
         private const val KEY_DONE_AT = "完成时间"
         private const val KEY_STATUS = "处理方式"
         private const val KEY_STATUS_AT = "状态时间"
+        private const val KEY_STATUS_LOCKED = "状态锁定"
         private const val KEY_ARRIVED_AT = "到达于"
         private const val KEY_ARRIVED_HISTORY = "到达于记录"
         private const val KEY_EDIT_HISTORY = "修改记录"

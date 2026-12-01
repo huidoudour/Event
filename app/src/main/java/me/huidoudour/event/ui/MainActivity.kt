@@ -69,7 +69,7 @@ import me.huidoudour.event.R
 import me.huidoudour.event.data.DataImportExportHelper
 import me.huidoudour.event.data.Event
 import me.huidoudour.event.data.EventStatus
-import me.huidoudour.event.data.isCompletion
+import me.huidoudour.event.data.isFinal
 import me.huidoudour.event.ui.components.PredictiveBackPage
 import me.huidoudour.event.util.BaseActivity
 import me.huidoudour.event.util.OngoingEventNotification
@@ -227,6 +227,8 @@ class MainActivity : BaseActivity() {
         // 对话框状态
         var showAdd by remember { mutableStateOf(false) }
         var showEdit by remember { mutableStateOf<Event?>(null) }
+        // 编辑入口拆分为「标题」「正文」两个按钮，记录本次需要聚焦的字段
+        var editFocus by remember { mutableStateOf<EventEditField?>(null) }
         var showDelete by remember { mutableStateOf<Event?>(null) }
         var showDetail by remember { mutableStateOf<Event?>(null) }
         var showMenu by remember { mutableStateOf<Event?>(null) }
@@ -300,12 +302,12 @@ class MainActivity : BaseActivity() {
         }
 
         // 长按菜单入口：未发起则发起；已发起同一事件则取消；发起其它事件会替换旧通知。
-        // 已完成/他人完成的事件不再需要提醒（状态完成时通知已自动取消），禁止再次发起
+        // 终态（已完成/他人完成/未计划/不相干）的事件不再需要提醒，禁止再次发起
         val toggleOngoingNotification: (Event) -> Unit = { event ->
-            if (event.status.isCompletion()) {
+            if (event.status.isFinal()) {
                 Toast.makeText(
                     context,
-                    R.string.ongoing_notification_completed_blocked,
+                    R.string.ongoing_notification_final_blocked,
                     Toast.LENGTH_SHORT
                 ).show()
             } else if (OngoingEventNotification.isActiveFor(context, event.id)) {
@@ -379,9 +381,9 @@ class MainActivity : BaseActivity() {
                     else events.map { it.id }.toSet()
                 },
                 onCompleteSelected = {
-                    // 已是「已完成」的事件无需重复标记，仅处理所选中的其它事件
+                    // 已是「已完成」或已最终确认锁定的事件无需重复标记，仅处理所选中的其它事件
                     val targets = events.filter {
-                        it.id in selIds && it.status != EventStatus.DONE
+                        it.id in selIds && it.status != EventStatus.DONE && !it.statusLocked
                     }
                     when {
                         selIds.isEmpty() ->
@@ -566,7 +568,11 @@ class MainActivity : BaseActivity() {
         showEdit?.let { event ->
             EditEventDialog(
                 event = event,
-                onDismiss = { showEdit = null },
+                focusField = editFocus,
+                onDismiss = {
+                    showEdit = null
+                    editFocus = null
+                },
                 onConfirm = { title, desc ->
                     viewModel.updateEvent(event.copy(title = title, description = desc))
                     Toast.makeText(this, R.string.event_saved, Toast.LENGTH_SHORT).show()
@@ -595,12 +601,13 @@ class MainActivity : BaseActivity() {
             EventStatusDialog(
                 currentStatus = event.status,
                 arrivedAt = event.arrivedAt,
+                statusLocked = event.statusLocked,
                 onDismiss = { showStatus = null },
                 onStatusSelected = { status ->
-                    if (status != event.status) {
+                    if (status != event.status && !event.statusLocked) {
                         viewModel.setEventStatus(event, status)
-                        // 标记完成会消除常驻通知，同步菜单状态
-                        if (status.isCompletion() && activeNotificationEventId == event.id) {
+                        // 标记为终态会消除常驻通知，同步菜单状态
+                        if (status.isFinal() && activeNotificationEventId == event.id) {
                             activeNotificationEventId = null
                         }
                         Toast.makeText(
@@ -627,6 +634,11 @@ class MainActivity : BaseActivity() {
                 onClearArrivedAt = {
                     viewModel.setEventArrivedAt(event, null)
                     Toast.makeText(this, R.string.arrived_at_cleared, Toast.LENGTH_SHORT).show()
+                },
+                // 最终确认：锁定当前处理方式，之后不再允许切换
+                onLockStatus = {
+                    viewModel.lockEventStatus(event)
+                    Toast.makeText(this, R.string.status_locked_toast, Toast.LENGTH_SHORT).show()
                 }
             )
         }
@@ -639,7 +651,12 @@ class MainActivity : BaseActivity() {
                 onChangeTime = {
                     showDateTime = event
                 },
-                onEdit = {
+                onEditTitle = {
+                    editFocus = EventEditField.TITLE
+                    showEdit = event
+                },
+                onEditDescription = {
+                    editFocus = EventEditField.DESCRIPTION
                     showEdit = event
                 },
                 onChangeStatus = {

@@ -41,6 +41,15 @@ fun EventStatus.isCompletion(): Boolean =
     this == EventStatus.DONE || this == EventStatus.DONE_BY_OTHERS
 
 /**
+ * 是否属于“终态”处理方式：已完成、他人完成、未计划、不相干。
+ *
+ * 这四种处理方式都表示事情已经了结、无需继续跟进，
+ * 因此都不再需要常驻提醒：已有常驻通知会被消除，也不允许重新发起。
+ */
+fun EventStatus.isFinal(): Boolean =
+    isCompletion() || this == EventStatus.UNPLANNED || this == EventStatus.IRRELEVANT
+
+/**
  * 处理方式的一次历史记录：被替换下来的旧状态及其设置时间。
  *
  * 事件状态每变更一次就向 [Event.statusHistory] 追加一条，详情页以删除线展示，

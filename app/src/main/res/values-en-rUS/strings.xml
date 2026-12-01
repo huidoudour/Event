@@ -14,7 +14,10 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="edit">Edit</string>
+    <string name="edit_title">Title</string>
+    <string name="edit_description">Description</string>
     <string name="delete">Delete</string>
+    <string name="delete_event">Delete event</string>
     <string name="clear_all">Clear All</string>
     <string name="confirm_delete">Confirm Delete</string>
     <string name="delete_confirmation_message">This action cannot be undone. Please type \"d\" to confirm deletion.</string>
@@ -93,7 +96,7 @@
     <string name="exit_multi_select_first">Please exit batch management mode first</string>
 
     <!-- Date Time -->
-    <string name="change_datetime">Change Date &amp; Time</string>
+    <string name="change_datetime">Change Time</string>
 
     <!-- Language Switch -->
     <string name="language_changed">Language changed</string>
@@ -178,6 +181,10 @@
     <string name="event_status_value_format">%1$s</string>
     <string name="event_status_detail_format">%1$s %2$s</string>
     <string name="event_status_changed_format">Marked as %1$s</string>
+    <string name="lock_status">Lock</string>
+    <string name="lock_status_confirm_title">Lock status</string>
+    <string name="lock_status_confirm_message">Once locked, the status and arrival time can\'t be changed. Lock it now?</string>
+    <string name="status_locked_toast">Status locked - can\'t be changed</string>
     <string name="complete_selected">Complete selected</string>
     <string name="completed_selected_format">Marked %1$d item(s) as done</string>
     <string name="selected_all_done">All selected events are already done</string>
@@ -186,13 +193,13 @@
     <string name="ongoing_notification_channel_name">Event ongoing notification</string>
     <string name="ongoing_notification_channel_desc">Keeps the selected event pinned in the notification shade until it is marked done.</string>
     <string name="notification_no_description">No description</string>
-    <string name="start_ongoing_notification">Pin as ongoing notification</string>
-    <string name="cancel_ongoing_notification">Stop ongoing notification</string>
+    <string name="start_ongoing_notification">Start notification</string>
+    <string name="cancel_ongoing_notification">Stop notification</string>
     <string name="ongoing_notification_active">Pinned</string>
     <string name="ongoing_notification_started">Ongoing notification pinned</string>
     <string name="ongoing_notification_cancelled">Ongoing notification stopped</string>
     <string name="ongoing_notification_failed">Unable to show the ongoing notification (notifications may be disabled)</string>
-    <string name="ongoing_notification_completed_blocked">Completed events can\'t start an ongoing notification</string>
+    <string name="ongoing_notification_final_blocked">Events in a final state can\'t start an ongoing notification</string>
     <string name="notification_permission_denied">Notification permission denied</string>
 
     <!-- Arrived at -->

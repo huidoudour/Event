@@ -17,7 +17,7 @@ import me.huidoudour.event.data.Event
 import me.huidoudour.event.data.EventDatabase
 import me.huidoudour.event.data.EventRepository
 import me.huidoudour.event.data.EventStatus
-import me.huidoudour.event.data.isCompletion
+import me.huidoudour.event.data.isFinal
 import me.huidoudour.event.util.OngoingEventNotification
 
 class EventViewModel(application: Application) : AndroidViewModel(application) {
@@ -82,12 +82,17 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
         runOnIo { repository.setArrivedAt(event, arrivedAt) }
     }
 
+    /** 最终确认处理方式：锁定后不再允许切换状态 */
+    fun lockEventStatus(event: Event) {
+        runOnIo { repository.lockStatus(event) }
+    }
+
     /** 设置事件的处理方式（标记时同时记录设置时间） */
     fun setEventStatus(event: Event, status: EventStatus) {
         runOnIo {
             repository.setStatus(event, status)
-            // 标记完成后消除该事件的常驻通知，直到下一次发起
-            if (status.isCompletion()) {
+            // 标记为终态后消除该事件的常驻通知，直到下一次发起
+            if (status.isFinal()) {
                 OngoingEventNotification.cancelIfActive(getApplication<Application>(), event.id)
             }
         }
@@ -97,7 +102,7 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
     fun setEventsStatus(events: List<Event>, status: EventStatus) {
         runOnIo {
             repository.setStatus(events, status)
-            if (status.isCompletion()) {
+            if (status.isFinal()) {
                 OngoingEventNotification.cancelIfActive(
                     getApplication<Application>(),
                     events.map { it.id }

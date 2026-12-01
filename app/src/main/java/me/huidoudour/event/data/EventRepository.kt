@@ -63,8 +63,10 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
     /**
      * 标记/撤销“到达于”时间：标记时传当前时间，撤销时传 null。
      * 撤销时把原时间移入撤销记录（详情页以删除线展示）；重新标记后新时间正常显示。
+     * 状态已锁定时与处理方式一致，不再允许改动。
      */
     fun setArrivedAt(event: Event, arrivedAt: Long?) {
+        if (event.statusLocked) return
         val current = event.arrivedAt
         val history = if (arrivedAt == null && current != null) {
             event.arrivedHistory + current
@@ -80,8 +82,23 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
         )
     }
 
-    /** 设置处理方式：切换时把旧状态连同设置时间追加进变更记录，恢复为「未标记」时清空当前设置时间 */
+    /**
+     * 最终确认当前处理方式：锁定后不再允许切换状态。
+     * 已锁定或仍未标记（没有可确认的状态）时不重复写入。
+     */
+    fun lockStatus(event: Event) {
+        if (event.statusLocked || event.status == EventStatus.NONE) return
+        eventDao.update(
+            event.copy(
+                statusLocked = true,
+                updatedAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    /** 设置处理方式：切换时把旧状态连同设置时间追加进变更记录，恢复为「未标记」时清空当前设置时间；已锁定的状态不允许再切换 */
     fun setStatus(event: Event, status: EventStatus) {
+        if (event.statusLocked) return
         val now = System.currentTimeMillis()
         eventDao.update(
             event.copy(
@@ -93,12 +110,13 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
         )
     }
 
-    /** 批量设置处理方式：同一批操作共用同一个设置时间 */
+    /** 批量设置处理方式：同一批操作共用同一个设置时间；已锁定的状态跳过 */
     fun setStatus(events: List<Event>, status: EventStatus) {
-        if (events.isEmpty()) return
+        val targets = events.filterNot { it.statusLocked }
+        if (targets.isEmpty()) return
         val now = System.currentTimeMillis()
         eventDao.updateAll(
-            events.map {
+            targets.map {
                 it.copy(
                     status = status,
                     statusAt = if (status == EventStatus.NONE) null else now,

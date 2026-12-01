@@ -14,7 +14,10 @@
     <string name="save">保存</string>
     <string name="cancel">取消</string>
     <string name="edit">編輯</string>
+    <string name="edit_title">標題</string>
+    <string name="edit_description">正文</string>
     <string name="delete">刪除</string>
+    <string name="delete_event">刪除事件</string>
     <string name="clear_all">清空全部</string>
     <string name="confirm_delete">確認刪除</string>
     <string name="delete_confirmation_message">此操作不可恢復。請輸入 \"d\" 以確認刪除。</string>
@@ -93,7 +96,7 @@
     <string name="exit_multi_select_first">請先退出批量管理模式</string>
 
     <!-- 日期时间 -->
-    <string name="change_datetime">修改日期時間</string>
+    <string name="change_datetime">修改時間</string>
 
     <!-- 語言切換 -->
     <string name="language_changed">語言已更改</string>
@@ -179,6 +182,10 @@
     <string name="event_status_value_format">%1$s</string>
     <string name="event_status_detail_format">%1$s %2$s</string>
     <string name="event_status_changed_format">已標記為%1$s</string>
+    <string name="lock_status">鎖定</string>
+    <string name="lock_status_confirm_title">確認鎖定</string>
+    <string name="lock_status_confirm_message">鎖定後不能再切換處理方式或修改到達於，確定鎖定嗎？</string>
+    <string name="status_locked_toast">狀態已鎖定，不能再切換</string>
     <string name="complete_selected">完成所選</string>
     <string name="completed_selected_format">已標記完成 %1$d 項</string>
     <string name="selected_all_done">所選事件均已完成</string>
@@ -187,13 +194,13 @@
     <string name="ongoing_notification_channel_name">事件常駐通知</string>
     <string name="ongoing_notification_channel_desc">將所選事件常駐於通知欄，直到標記完成。</string>
     <string name="notification_no_description">無描述</string>
-    <string name="start_ongoing_notification">發起常駐通知</string>
-    <string name="cancel_ongoing_notification">取消常駐通知</string>
+    <string name="start_ongoing_notification">發起通知</string>
+    <string name="cancel_ongoing_notification">取消通知</string>
     <string name="ongoing_notification_active">常駐中</string>
     <string name="ongoing_notification_started">常駐通知已發起</string>
     <string name="ongoing_notification_cancelled">常駐通知已取消</string>
     <string name="ongoing_notification_failed">無法顯示常駐通知（通知可能已關閉）</string>
-    <string name="ongoing_notification_completed_blocked">已完成事件不能發起常駐通知</string>
+    <string name="ongoing_notification_final_blocked">終態事件不能發起常駐通知</string>
     <string name="notification_permission_denied">未授予通知權限</string>
 
     <!-- 到達於 -->

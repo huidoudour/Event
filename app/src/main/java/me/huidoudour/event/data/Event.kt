@@ -17,6 +17,8 @@ data class Event(
     val status: EventStatus = EventStatus.NONE,
     /** 处理方式的设置时间戳；未标记时为 null */
     val statusAt: Long? = null,
+    /** 状态是否已最终确认锁定：锁定后不再允许切换处理方式 */
+    val statusLocked: Boolean = false,
     /** 到达于：点击标记时记录当前时间；未标记时为 null，撤销时原时间转入撤销记录 */
     val arrivedAt: Long? = null,
     /** 到达于撤销记录：每次撤销把被清除的时间戳追加进来，详情页以删除线展示 */
@@ -46,6 +48,7 @@ data class Event(
                 description == event.description &&
                 status == event.status &&
                 statusAt == event.statusAt &&
+                statusLocked == event.statusLocked &&
                 arrivedAt == event.arrivedAt &&
                 arrivedHistory == event.arrivedHistory &&
                 editHistory == event.editHistory &&
@@ -55,7 +58,7 @@ data class Event(
     override fun hashCode(): Int {
         return Objects.hash(
             id, title, description, eventTime, createdAt, updatedAt,
-            status, statusAt, arrivedAt, arrivedHistory, editHistory, statusHistory
+            status, statusAt, statusLocked, arrivedAt, arrivedHistory, editHistory, statusHistory
         )
     }
 }
