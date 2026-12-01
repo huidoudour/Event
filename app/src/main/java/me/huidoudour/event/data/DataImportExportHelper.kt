@@ -39,6 +39,10 @@ class DataImportExportHelper(private val context: Context) {
                 event.statusAt?.let { obj.put(KEY_STATUS_AT, DATE_FORMAT.get()!!.format(Date(it))) }
                 // 到达于：未设置时不写入，读取时缺失即视为未设置
                 event.arrivedAt?.let { obj.put(KEY_ARRIVED_AT, DATE_FORMAT.get()!!.format(Date(it))) }
+                // 到达于撤销记录：被撤销过的时间戳，按撤销顺序保存
+                if (event.arrivedHistory.isNotEmpty()) {
+                    obj.put(KEY_ARRIVED_HISTORY, JSONArray(event.arrivedHistory))
+                }
                 // 旧版仅有完成标记：他人完成在执行语义上也算「已完成」，
                 // 旧版本读取时至少能还原出已了结状态
                 val legacyDone = event.status == EventStatus.DONE ||
@@ -173,6 +177,7 @@ class DataImportExportHelper(private val context: Context) {
                         statusAt = statusAt,
                         arrivedAt = parseOptionalTime(obj, KEY_ARRIVED_AT)
                             ?: obj.optLong("arrivedAt", 0L).takeIf { it > 0 },
+                        arrivedHistory = parseArrivedHistory(obj),
                         editHistory = editHistory,
                         statusHistory = parseStatusHistory(obj)
                     )
@@ -241,6 +246,16 @@ class DataImportExportHelper(private val context: Context) {
             if (status == EventStatus.NONE) return@mapNotNull null
             val at = parseOptionalTime(item, KEY_STATUS_AT) ?: return@mapNotNull null
             StatusChange(status, at)
+        }
+    }
+
+    /**
+     * 解析“到达于”撤销记录数组（毫秒时间戳）；字段缺失或格式不合法时返回空列表。
+     */
+    private fun parseArrivedHistory(obj: JSONObject): List<Long> {
+        val array = obj.optJSONArray(KEY_ARRIVED_HISTORY) ?: return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            array.optLong(i, 0L).takeIf { it > 0 }
         }
     }
 
@@ -351,6 +366,7 @@ class DataImportExportHelper(private val context: Context) {
         private const val KEY_STATUS = "处理方式"
         private const val KEY_STATUS_AT = "状态时间"
         private const val KEY_ARRIVED_AT = "到达于"
+        private const val KEY_ARRIVED_HISTORY = "到达于记录"
         private const val KEY_EDIT_HISTORY = "修改记录"
         private const val KEY_STATUS_HISTORY = "状态记录"
         // 数据交换格式固定用 Locale.US，避免随系统语言变化导致导出/导入不一致。

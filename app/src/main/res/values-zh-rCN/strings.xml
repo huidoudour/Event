@@ -191,12 +191,11 @@
     <string name="ongoing_notification_started">常驻通知已发起</string>
     <string name="ongoing_notification_cancelled">常驻通知已取消</string>
     <string name="ongoing_notification_failed">无法显示常驻通知（通知可能已关闭）</string>
+    <string name="ongoing_notification_completed_blocked">已完成事件不能发起常驻通知</string>
     <string name="notification_permission_denied">未授予通知权限</string>
 
     <!-- 到达于 -->
     <string name="arrived_at">到达于</string>
-    <string name="arrived_at_not_set">未设置</string>
-    <string name="clear_arrived_at">清除到达于</string>
     <string name="arrived_at_cleared">已清除到达于</string>
     <string name="arrived_at_changed_format">已标记到达于: %1$s</string>
     <string name="arrived_at_detail_format">到达于 %1$s</string>

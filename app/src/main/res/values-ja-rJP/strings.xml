@@ -192,12 +192,11 @@
     <string name="ongoing_notification_started">常駐通知を開始しました</string>
     <string name="ongoing_notification_cancelled">常駐通知を停止しました</string>
     <string name="ongoing_notification_failed">常駐通知を表示できません（通知が無効の可能性があります）</string>
+    <string name="ongoing_notification_completed_blocked">完了済みのイベントは常駐通知を開始できません</string>
     <string name="notification_permission_denied">通知の許可がありません</string>
 
     <!-- 到達 -->
     <string name="arrived_at">到達</string>
-    <string name="arrived_at_not_set">未設定</string>
-    <string name="clear_arrived_at">到達時刻をクリア</string>
     <string name="arrived_at_cleared">到達時刻をクリアしました</string>
     <string name="arrived_at_changed_format">到達時刻を記録しました: %1$s</string>
     <string name="arrived_at_detail_format">到達 %1$s</string>

@@ -3,8 +3,8 @@ package me.huidoudour.event.data
 import androidx.room.TypeConverter
 
 /**
- * Room 类型转换器：修改记录列表与 TEXT 列互转。
- * 数据库中以逗号分隔的毫秒时间戳保存，空串表示没有修改记录。
+ * Room 类型转换器：修改记录与到达于撤销记录两个 List<Long> 字段与 TEXT 列互转。
+ * 数据库中以逗号分隔的毫秒时间戳保存，空串表示没有记录。
  *
  * 同时负责 [EventStatus] 与 TEXT 列的互转，库内保存稳定的枚举名。
  */

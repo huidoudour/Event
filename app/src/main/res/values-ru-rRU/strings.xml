@@ -192,12 +192,11 @@
     <string name="ongoing_notification_started">Постоянное уведомление закреплено</string>
     <string name="ongoing_notification_cancelled">Постоянное уведомление остановлено</string>
     <string name="ongoing_notification_failed">Не удалось показать уведомление (возможно, уведомления отключены)</string>
+    <string name="ongoing_notification_completed_blocked">Завершённые события не могут запускать постоянное уведомление</string>
     <string name="notification_permission_denied">Нет разрешения на уведомления</string>
 
     <!-- Прибытие -->
     <string name="arrived_at">Прибытие</string>
-    <string name="arrived_at_not_set">Не задано</string>
-    <string name="clear_arrived_at">Очистить время прибытия</string>
     <string name="arrived_at_cleared">Время прибытия очищено</string>
     <string name="arrived_at_changed_format">Время прибытия отмечено: %1$s</string>
     <string name="arrived_at_detail_format">Прибытие %1$s</string>

@@ -299,9 +299,16 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        // 长按菜单入口：未发起则发起；已发起同一事件则取消；发起其它事件会替换旧通知
+        // 长按菜单入口：未发起则发起；已发起同一事件则取消；发起其它事件会替换旧通知。
+        // 已完成/他人完成的事件不再需要提醒（状态完成时通知已自动取消），禁止再次发起
         val toggleOngoingNotification: (Event) -> Unit = { event ->
-            if (OngoingEventNotification.isActiveFor(context, event.id)) {
+            if (event.status.isCompletion()) {
+                Toast.makeText(
+                    context,
+                    R.string.ongoing_notification_completed_blocked,
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else if (OngoingEventNotification.isActiveFor(context, event.id)) {
                 OngoingEventNotification.cancel(context)
                 activeNotificationEventId = null
                 Toast.makeText(

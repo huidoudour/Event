@@ -22,7 +22,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -30,9 +29,7 @@ import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -56,6 +54,7 @@ import dev.jeziellago.compose.markdowntext.MarkdownText
 import me.huidoudour.event.R
 import me.huidoudour.event.data.Event
 import me.huidoudour.event.data.EventStatus
+import me.huidoudour.event.data.isCompletion
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -388,7 +387,28 @@ fun EventDetailDialog(
                         style = MaterialTheme.typography.labelSmall,
                         color = status.tint()
                     )
-                    // 到达于：单独一行展示；用户取消清除后这一行随之消失
+                    // 到达于：只是时间戳数据，不参与处理方式与卡片标识。
+                    // 撤销过的旧时间以删除线保留，当前时间正常显示在最后（与状态记录同一套规则）。
+                    if (event.arrivedHistory.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier
+                                .heightIn(max = 120.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            event.arrivedHistory.forEach { revokedAt ->
+                                Text(
+                                    text = stringResource(
+                                        R.string.arrived_at_detail_format,
+                                        dateFormat.format(Date(revokedAt))
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.LineThrough
+                                )
+                            }
+                        }
+                    }
                     event.arrivedAt?.let { arrivedAt ->
                         Text(
                             text = stringResource(
@@ -460,7 +480,9 @@ fun EventLongClickMenu(
                     trailing = stringResource(event.status.labelRes()),
                     onClick = { onDismiss(); onChangeStatus() }
                 )
-                // 常驻通知：同一时间只保留一条，已发起时再次点击可取消
+                // 常驻通知：同一时间只保留一条，已发起时再次点击可取消；
+                // 已完成/他人完成的事件不再需要提醒（状态完成时通知已自动取消），
+                // 按钮保留但置为禁用，不提供发起操作
                 LongClickMenuItem(
                     icon = if (notificationActive) {
                         Icons.Outlined.NotificationsOff
@@ -479,6 +501,7 @@ fun EventLongClickMenu(
                     } else {
                         null
                     },
+                    enabled = notificationActive || !event.status.isCompletion(),
                     onClick = { onDismiss(); onToggleNotification() }
                 )
                 LongClickMenuItem(
@@ -504,7 +527,7 @@ fun EventLongClickMenu(
     )
 }
 
-/** 长按菜单操作行：左侧图标 + 标签，整行可点击的圆角 Surface；可选右侧说明文字 */
+/** 长按菜单操作行：左侧图标 + 标签，整行可点击的圆角 Surface；可选右侧说明文字；禁用时置灰不可点 */
 @Composable
 private fun LongClickMenuItem(
     icon: ImageVector,
@@ -513,16 +536,20 @@ private fun LongClickMenuItem(
     containerColor: Color = longClickMenuContainerColor(),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = MaterialTheme.colorScheme.primary,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(14.dp),
         color = containerColor,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .alpha(if (enabled) 1f else 0.38f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -671,7 +698,8 @@ fun BatchDeleteConfirmDialog(
 
 /**
  * 处理方式选择对话框：单选一种状态，点击即生效。
- * 单个事件与批量标记共用同一套选项，仅标题不同。
+ * 末行为“到达于”时间戳：点击标记当前时间，再次点击撤销；
+ * 只做时间记录，不参与处理方式与卡片标识。
  */
 @Composable
 fun EventStatusDialog(
@@ -683,7 +711,6 @@ fun EventStatusDialog(
     onClearArrivedAt: () -> Unit,
     @StringRes titleRes: Int = R.string.mark_status
 ) {
-    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         // 与长按菜单一致：撑满对话框窗口，避免 API 29 上内容偏左
@@ -710,74 +737,20 @@ fun EventStatusDialog(
                         }
                     )
                 }
-                HorizontalDivider(
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                // 到达于：与其它状态按钮同一套视觉样式，点击即记录当前时间；也可取消后彻底消除
-                val arrivedTint = MaterialTheme.colorScheme.primary
-                val arrivedContainer =
-                    arrivedTint.copy(alpha = if (isDarkColorScheme()) 0.24f else 0.14f)
-                Surface(
-                    onClick = onMarkArrivedAt,
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (arrivedAt != null) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                    } else {
-                        longClickMenuContainerColor()
+                // 到达于：与其它处理方式同一套按钮样式、同一列排布，不用分隔线隔开；
+                // 未标记时点击记录当前时间，已标记时再次点击撤销（原时间转入删除线记录）。
+                // 与选择处理方式一致：点击后关闭对话框
+                ArrivedAtOptionRow(
+                    marked = arrivedAt != null,
+                    onMark = {
+                        onMarkArrivedAt()
+                        onDismiss()
                     },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .background(arrivedContainer, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Schedule,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = arrivedTint
-                            )
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = stringResource(R.string.arrived_at),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (arrivedAt != null) FontWeight.SemiBold else FontWeight.Medium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = if (arrivedAt != null) {
-                                dateFormat.format(Date(arrivedAt))
-                            } else {
-                                stringResource(R.string.arrived_at_not_set)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        // 已标记时才显示清除按钮：取消后时间戳随之消除
-                        if (arrivedAt != null) {
-                            Spacer(Modifier.width(4.dp))
-                            IconButton(
-                                onClick = onClearArrivedAt,
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Close,
-                                    contentDescription = stringResource(R.string.clear_arrived_at),
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                    onClear = {
+                        onClearArrivedAt()
+                        onDismiss()
                     }
-                }
+                )
             }
         },
         confirmButton = {},
@@ -800,7 +773,47 @@ private fun StatusOptionRow(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val tint = status.tint()
+    PickerOptionRow(
+        icon = status.icon(),
+        tint = status.tint(),
+        containerTint = status.containerTint(),
+        label = stringResource(status.labelRes()),
+        selected = selected,
+        onClick = onClick
+    )
+}
+
+/**
+ * 到达于选项行：与处理方式共用同一套按钮样式，并排在同一列。
+ * 未标记时点击记录当前时间；已标记时再次点击撤销，原时间转入删除线记录。
+ */
+@Composable
+private fun ArrivedAtOptionRow(
+    marked: Boolean,
+    onMark: () -> Unit,
+    onClear: () -> Unit
+) {
+    val tint = MaterialTheme.colorScheme.primary
+    PickerOptionRow(
+        icon = Icons.Outlined.Schedule,
+        tint = tint,
+        containerTint = tint.copy(alpha = if (isDarkColorScheme()) 0.24f else 0.14f),
+        label = stringResource(R.string.arrived_at),
+        selected = marked,
+        onClick = { if (marked) onClear() else onMark() }
+    )
+}
+
+/** 选项行基础布局：圆底图标 + 名称，选中时右侧显示对勾 */
+@Composable
+private fun PickerOptionRow(
+    icon: ImageVector,
+    tint: Color,
+    containerTint: Color,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
@@ -818,11 +831,11 @@ private fun StatusOptionRow(
             Box(
                 modifier = Modifier
                     .size(28.dp)
-                    .background(status.containerTint(), CircleShape),
+                    .background(containerTint, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = status.icon(),
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = tint
@@ -830,7 +843,7 @@ private fun StatusOptionRow(
             }
             Spacer(Modifier.width(12.dp))
             Text(
-                text = stringResource(status.labelRes()),
+                text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 modifier = Modifier.weight(1f)
