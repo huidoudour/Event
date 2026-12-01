@@ -48,8 +48,9 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
     /** 批量插入（用于导入等场景），Room 会在单个事务中完成 */
     fun insertAll(events: List<Event>) = eventDao.insertAll(events)
 
-    /** 更新事件内容，返回实际写库的副本（供调用方刷新常驻通知等） */
+    /** 更新事件内容，返回实际写库的副本（供调用方刷新常驻通知等）；终态且已锁定时不再允许修改日期/标题/正文 */
     fun update(event: Event): Event {
+        if (event.status.isFinal() && event.statusLocked) return event
         val now = System.currentTimeMillis()
         val updated = event.copy(
             updatedAt = now,

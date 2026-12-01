@@ -1,5 +1,6 @@
 package me.huidoudour.event.ui
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -53,6 +54,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -143,6 +145,10 @@ fun EditEventDialog(
     // 从拆分后的入口进入时，直接聚焦到对应输入框
     val titleFocus = remember { FocusRequester() }
     val descriptionFocus = remember { FocusRequester() }
+    // 标题与正文入口相互独立：只允许改本次入口对应的字段；
+    // 另一个字段禁用（不可点击、不可编辑），文字与边框自动置灰淡化，仅作参考查看
+    val titleEditable = focusField != EventEditField.DESCRIPTION
+    val descriptionEditable = focusField != EventEditField.TITLE
     LaunchedEffect(focusField) {
         when (focusField) {
             EventEditField.TITLE -> titleFocus.requestFocus()
@@ -161,6 +167,7 @@ fun EditEventDialog(
             ) {
                 OutlinedTextField(
                     state = titleState,
+                    enabled = titleEditable,
                     label = { Text(stringResource(R.string.event_title)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier
@@ -169,6 +176,7 @@ fun EditEventDialog(
                 )
                 OutlinedTextField(
                     state = descriptionState,
+                    enabled = descriptionEditable,
                     label = { Text(stringResource(R.string.event_description)) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,6 +222,7 @@ fun DeleteConfirmDialog(
     onConfirm: () -> Unit
 ) {
     val inputState = rememberTextFieldState()
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -253,11 +262,13 @@ fun DeleteConfirmDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    // 确认按钮始终可点：输入正确才真正删除，否则保持对话框不执行删除
+                    // 确认按钮始终可点：输入正确才真正删除；无论输入是否正确，点击后都关闭对话框
                     if (inputState.text.toString() == "d") {
                         onConfirm()
-                        onDismiss()
+                    } else {
+                        Toast.makeText(context, R.string.invalid_input, Toast.LENGTH_SHORT).show()
                     }
+                    onDismiss()
                 },
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
@@ -490,9 +501,13 @@ fun EventLongClickMenu(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 终态（已完成/他人完成/未计划/不相干）且已锁定：日期、标题、正文都不再允许修改，
+                // 入口保留但置灰不可点
+                val contentLocked = event.status.isFinal() && event.statusLocked
                 LongClickMenuItem(
                     icon = Icons.Outlined.Schedule,
                     label = stringResource(R.string.change_datetime),
+                    enabled = !contentLocked,
                     onClick = { onDismiss(); onChangeTime() }
                 )
                 // 编辑：拆成左右对半两个入口，左侧只聚焦标题、右侧只聚焦正文
@@ -504,12 +519,14 @@ fun EventLongClickMenu(
                         icon = Icons.Outlined.Title,
                         label = stringResource(R.string.edit_title),
                         modifier = Modifier.weight(1f),
+                        enabled = !contentLocked,
                         onClick = { onDismiss(); onEditTitle() }
                     )
                     LongClickMenuItem(
                         icon = Icons.Outlined.Subject,
                         label = stringResource(R.string.edit_description),
                         modifier = Modifier.weight(1f),
+                        enabled = !contentLocked,
                         onClick = { onDismiss(); onEditDescription() }
                     )
                 }
