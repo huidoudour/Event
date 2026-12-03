@@ -234,6 +234,8 @@ class MainActivity : BaseActivity() {
         var showMenu by remember { mutableStateOf<Event?>(null) }
         var showClear by remember { mutableStateOf(false) }
         var showBatchDelete by remember { mutableStateOf(false) }
+        // 批量锁定：暂存本次需要锁定的目标（锁定不可逆，需二次确认）
+        var batchLockTargets by remember { mutableStateOf<List<Event>?>(null) }
         var showDateTime by remember { mutableStateOf<Event?>(null) }
         var showStatus by remember { mutableStateOf<Event?>(null) }
         // 常驻通知：当前正被常驻的事件 id（用于长按菜单显示发起/取消）
@@ -407,6 +409,20 @@ class MainActivity : BaseActivity() {
                         Toast.makeText(context, R.string.selected_count_0, Toast.LENGTH_SHORT).show()
                     } else {
                         showBatchDelete = true
+                    }
+                },
+                onLockSelected = {
+                    // 只有已标记且未锁定的事件可以锁定，其余由仓库层再次过滤
+                    val targets = events.filter {
+                        it.id in selIds && it.status != EventStatus.NONE && !it.statusLocked
+                    }
+                    when {
+                        selIds.isEmpty() ->
+                            Toast.makeText(context, R.string.selected_count_0, Toast.LENGTH_SHORT).show()
+                        targets.isEmpty() ->
+                            Toast.makeText(context, R.string.selected_none_lockable, Toast.LENGTH_SHORT).show()
+                        // 锁定不可逆，先弹二次确认
+                        else -> batchLockTargets = targets
                     }
                 },
                 onAddEvent = {
@@ -730,6 +746,23 @@ class MainActivity : BaseActivity() {
                 onConfirm = {
                     viewModel.deleteEventsByIds(selIds.toList())
                     Toast.makeText(this, R.string.deleted_selected, Toast.LENGTH_SHORT).show()
+                    multiSelect = false
+                    selIds = emptySet()
+                }
+            )
+        }
+
+        batchLockTargets?.let { targets ->
+            BatchLockConfirmDialog(
+                count = targets.size,
+                onDismiss = { batchLockTargets = null },
+                onConfirm = {
+                    viewModel.lockEventsStatus(targets)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.locked_selected_format, targets.size),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     multiSelect = false
                     selIds = emptySet()
                 }

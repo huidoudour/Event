@@ -87,6 +87,11 @@ class EventViewModel(application: Application) : AndroidViewModel(application) {
         runOnIo { repository.lockStatus(event) }
     }
 
+    /** 批量最终确认处理方式：锁定所选事件的状态（未标记或已锁定的由仓库层跳过） */
+    fun lockEventsStatus(events: List<Event>) {
+        runOnIo { repository.lockStatus(events) }
+    }
+
     /** 设置事件的处理方式（标记时同时记录设置时间） */
     fun setEventStatus(event: Event, status: EventStatus) {
         runOnIo {

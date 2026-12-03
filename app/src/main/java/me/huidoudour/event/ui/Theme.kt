@@ -253,3 +253,12 @@ fun deleteFabContainerColor(): Color =
 @Composable
 fun deleteFabContentColor(): Color =
     if (isDarkColorScheme()) MaterialTheme.colorScheme.onErrorContainer else Color.Black
+
+/** 多选-批量锁定 FAB：亮色淡紫底，深色 tertiaryContainer，与锁定语义呼应 */
+@Composable
+fun lockFabContainerColor(): Color =
+    if (isDarkColorScheme()) MaterialTheme.colorScheme.tertiaryContainer else Color(0xFFD5CCEE).copy(alpha = 0.55f)
+
+@Composable
+fun lockFabContentColor(): Color =
+    if (isDarkColorScheme()) MaterialTheme.colorScheme.onTertiaryContainer else Color.Black

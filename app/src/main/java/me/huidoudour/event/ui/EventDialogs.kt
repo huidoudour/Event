@@ -755,6 +755,43 @@ fun BatchDeleteConfirmDialog(
     )
 }
 
+/** 批量锁定二次确认：锁定不可逆，确认后固定所选事件的处理方式 */
+@Composable
+fun BatchLockConfirmDialog(
+    count: Int,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.confirm_lock_selected)) },
+        text = {
+            Text(
+                stringResource(R.string.confirm_lock_selected_message, count),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(); onDismiss() },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                colors = confirmButtonColors()
+            ) { Text(stringResource(R.string.lock_status)) }
+        },
+        dismissButton = {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                border = cancelButtonBorder(),
+                colors = softOutlinedButtonColors(),
+            ) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
 /**
  * 处理方式选择对话框：单选一种状态，点击即生效。
  * 末行为“到达于”时间戳：点击标记当前时间，再次点击撤销；

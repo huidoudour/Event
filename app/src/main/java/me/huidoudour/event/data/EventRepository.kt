@@ -97,6 +97,24 @@ class EventRepository(context: Context, private val eventDao: EventDao) {
         )
     }
 
+    /**
+     * 批量最终确认处理方式：锁定后不再允许切换状态。
+     * 同一批操作共用同一个更新时间；未标记或已锁定的跳过。
+     */
+    fun lockStatus(events: List<Event>) {
+        val targets = events.filterNot { it.statusLocked || it.status == EventStatus.NONE }
+        if (targets.isEmpty()) return
+        val now = System.currentTimeMillis()
+        eventDao.updateAll(
+            targets.map {
+                it.copy(
+                    statusLocked = true,
+                    updatedAt = now
+                )
+            }
+        )
+    }
+
     /** 设置处理方式：切换时把旧状态连同设置时间追加进变更记录，恢复为「未标记」时清空当前设置时间；已锁定的状态不允许再切换 */
     fun setStatus(event: Event, status: EventStatus) {
         if (event.statusLocked) return

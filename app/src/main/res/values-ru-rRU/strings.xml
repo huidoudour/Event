@@ -188,6 +188,11 @@
     <string name="complete_selected">Завершить выбранные</string>
     <string name="completed_selected_format">Отмечено как выполненное: %1$d</string>
     <string name="selected_all_done">Все выбранные события уже выполнены</string>
+    <string name="lock_selected">Заблокировать выбранные</string>
+    <string name="confirm_lock_selected">Подтвердить пакетную блокировку</string>
+    <string name="confirm_lock_selected_message">Будет заблокировано %1$d выбранных событий. После блокировки нельзя будет изменить статус и время прибытия.</string>
+    <string name="locked_selected_format">Заблокировано: %1$d</string>
+    <string name="selected_none_lockable">Выбранные события нельзя заблокировать (не отмечены или уже заблокированы)</string>
 
     <!-- Постоянное уведомление -->
     <string name="ongoing_notification_channel_name">Постоянное уведомление события</string>

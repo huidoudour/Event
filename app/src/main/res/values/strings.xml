@@ -187,6 +187,11 @@
     <string name="complete_selected">完成所选</string>
     <string name="completed_selected_format">已标记完成 %1$d 项</string>
     <string name="selected_all_done">所选事件均已完成</string>
+    <string name="lock_selected">锁定所选</string>
+    <string name="confirm_lock_selected">确认批量锁定</string>
+    <string name="confirm_lock_selected_message">将锁定已选中的 %1$d 个事件，锁定后不能再切换处理方式或修改到达于。</string>
+    <string name="locked_selected_format">已锁定 %1$d 项</string>
+    <string name="selected_none_lockable">所选事件均无法锁定（未标记或已锁定）</string>
 
     <!-- 常驻通知 -->
     <string name="ongoing_notification_channel_name">事件常驻通知</string>

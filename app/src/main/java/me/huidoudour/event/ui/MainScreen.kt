@@ -43,6 +43,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -123,6 +124,7 @@ fun MainScreenContent(
     onToggleMultiSelect: () -> Unit,
     onSelectAll: () -> Unit,
     onCompleteSelected: () -> Unit,
+    onLockSelected: () -> Unit,
     onDeleteSelected: () -> Unit,
     onAddEvent: () -> Unit,
     onEventClick: (Event) -> Unit,
@@ -457,6 +459,21 @@ fun MainScreenContent(
                         Icon(
                             Icons.Outlined.CheckCircle,
                             contentDescription = stringResource(R.string.complete_selected)
+                        )
+                    }
+                    // 批量锁定按钮 - 56dp 圆形，紫色系，与单个锁定的语义呼应
+                    FloatingActionButton(
+                        onClick = {
+                            onLockSelected()
+                        },
+                        modifier = Modifier.size(56.dp),
+                        containerColor = lockFabContainerColor(),
+                        contentColor = lockFabContentColor(),
+                        elevation = FloatingActionButtonDefaults.elevation(0.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.Lock,
+                            contentDescription = stringResource(R.string.lock_selected)
                         )
                     }
                     // 删除所选按钮 - 56dp 圆形

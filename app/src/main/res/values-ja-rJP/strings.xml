@@ -188,6 +188,11 @@
     <string name="complete_selected">選択項目を完了</string>
     <string name="completed_selected_format">%1$d 件を完了にしました</string>
     <string name="selected_all_done">選択したイベントはすべて完了済みです</string>
+    <string name="lock_selected">選択項目をロック</string>
+    <string name="confirm_lock_selected">バッチロックの確認</string>
+    <string name="confirm_lock_selected_message">選択した %1$d 件のイベントをロックします。ロック後は処理方式と到達時刻を変更できません。</string>
+    <string name="locked_selected_format">%1$d 件をロックしました</string>
+    <string name="selected_none_lockable">選択したイベントはロックできません（未マークまたはロック済み）</string>
 
     <!-- 常駐通知 -->
     <string name="ongoing_notification_channel_name">イベント常駐通知</string>

@@ -188,6 +188,11 @@
     <string name="complete_selected">Complete selected</string>
     <string name="completed_selected_format">Marked %1$d item(s) as done</string>
     <string name="selected_all_done">All selected events are already done</string>
+    <string name="lock_selected">Lock selected</string>
+    <string name="confirm_lock_selected">Confirm batch lock</string>
+    <string name="confirm_lock_selected_message">Will lock %1$d selected events. Once locked, the status and arrival time cannot be changed.</string>
+    <string name="locked_selected_format">Locked %1$d item(s)</string>
+    <string name="selected_none_lockable">Selected events cannot be locked (unmarked or already locked)</string>
 
     <!-- Ongoing notification -->
     <string name="ongoing_notification_channel_name">Event ongoing notification</string>
