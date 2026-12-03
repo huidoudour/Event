@@ -14,6 +14,7 @@ local.properties
 /release
 /app/release
 /app/build
+/app/src/main/assets/git_commits.md
 log.txt
 *.log
 /.kotlin

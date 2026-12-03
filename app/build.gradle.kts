@@ -26,6 +26,29 @@ fun Project.gitHash(): String = try {
 val appVersionCode = gitCommitCount()
 val appVersionName = "${baseVersionName}.${gitCommitCount()}.${gitHash()}"
 
+// 构建时将 Git 提交日志写入 assets，供应用内「Git 日志」页读取（参考 Installer 实现）
+val generateGitLog = tasks.register("generateGitLog") {
+    description = "Generate Git commit log for the in-app Git log screen"
+    val outputFile = layout.projectDirectory.file("src/main/assets/git_commits.md")
+    val text = try {
+        providers.exec {
+            commandLine("git", "log", "--pretty=format:### %s%n%b%n")
+            workingDir(rootProject.projectDir)
+        }.standardOutput.asText.get()
+    } catch (_: Exception) {
+        "### 暂无提交记录"
+    }
+    doLast {
+        val file = outputFile.asFile
+        file.parentFile?.mkdirs()
+        file.writeText(text, Charsets.UTF_8)
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn(generateGitLog)
+}
+
 tasks.matching { it.name.startsWith("assemble") || it.name.startsWith("bundle") }.configureEach {
     val printedVersionName = appVersionName
     val printedVersionCode = appVersionCode

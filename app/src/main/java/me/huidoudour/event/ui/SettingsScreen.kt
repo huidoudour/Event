@@ -102,6 +102,7 @@ fun SettingsScreenContent(
     onBack: () -> Unit,
     onAboutDeveloper: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenGitLog: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     isAscending: Boolean = true,
@@ -110,6 +111,15 @@ fun SettingsScreenContent(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
+    // 当前安装包版本名与版本号（versionCode），用于设置页版本显示
+    val (appVersionName, appVersionCode) = remember {
+        try {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            (info.versionName ?: "") to info.longVersionCode
+        } catch (_: Exception) {
+            "" to 0L
+        }
+    }
     Scaffold(
         // 博客风格淡蓝→淡粉渐变背景（深色模式回退默认背景色）
         modifier = Modifier
@@ -346,7 +356,7 @@ fun SettingsScreenContent(
                     titleRes = R.string.about_app,
                     onClick = onAboutDeveloper,
                     modifier = Modifier.padding(horizontal = 12.dp),
-                    shape = segmentedShape(0, 3)
+                    shape = segmentedShape(0, 4)
                 )
                 Spacer(Modifier.height(SegGap))
                 SettingsCard(
@@ -354,7 +364,17 @@ fun SettingsScreenContent(
                     titleRes = R.string.open_source_licenses,
                     onClick = onOpenLicenses,
                     modifier = Modifier.padding(horizontal = 12.dp),
-                    shape = segmentedShape(1, 3)
+                    shape = segmentedShape(1, 4)
+                )
+                Spacer(Modifier.height(SegGap))
+                // 版本显示：一级为标题、二级为版本名（版本号），点击打开 Git 日志
+                SettingsCard(
+                    iconRes = R.drawable.ic_version,
+                    titleRes = R.string.app_version_title,
+                    onClick = onOpenGitLog,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    subtitle = stringResource(R.string.app_version_format, appVersionName, appVersionCode),
+                    shape = segmentedShape(2, 4)
                 )
                 Spacer(Modifier.height(SegGap))
                 // 检查更新：是否可用由 debug/release 清单中的 isRelease 决定；
@@ -404,7 +424,7 @@ fun SettingsScreenContent(
                         else -> null
                     },
                     enabled = updateCheckEnabled,
-                    shape = segmentedShape(2, 3)
+                    shape = segmentedShape(3, 4)
                 )
 
                 // 发现新版本：提示并跳转 GitHub Releases（不下载、不安装）
@@ -458,6 +478,28 @@ private fun SettingsCard(
     enabled: Boolean = true,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(12.dp)
 ) {
+    // 资源标题重载：统一转发到字符串标题版本
+    SettingsCard(
+        iconRes = iconRes,
+        title = stringResource(titleRes),
+        onClick = onClick,
+        modifier = modifier,
+        subtitle = subtitle,
+        enabled = enabled,
+        shape = shape
+    )
+}
+
+@Composable
+private fun SettingsCard(
+    iconRes: Int,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(12.dp)
+) {
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -498,7 +540,7 @@ private fun SettingsCard(
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(titleRes),
+                    text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )

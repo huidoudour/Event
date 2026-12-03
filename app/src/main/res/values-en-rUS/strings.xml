@@ -72,7 +72,7 @@
     <string name="confirm_import">Confirm Import</string>
     <string name="import_warning">Importing data will overwrite current data. Continue?</string>
     <string name="about">About</string>
-    <string name="about_app">About App</string>
+    <string name="about_app">Developer Page</string>
     <string name="refresh_order">Refresh Order</string>
     <string name="order_refreshed">Order refreshed</string>
     <string name="toggle_sort_order">Toggle Sort Order</string>
@@ -146,6 +146,10 @@
     <string name="go_to_download">Go to Download</string>
     <string name="cannot_open_link">Unable to open link</string>
     <string name="update_check_release_only">Update check is available in release builds only</string>
+    <string name="app_version_title">App Version</string>
+    <string name="app_version_format">%1$s (%2$d)</string>
+    <string name="git_log_title">Git Log</string>
+    <string name="git_log_empty">No commits yet</string>
 
     <!-- Additional localized strings -->
     <string name="edit_event">Edit Event</string>

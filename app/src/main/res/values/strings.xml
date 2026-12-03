@@ -73,7 +73,7 @@
     <string name="confirm_import">确认导入</string>
     <string name="import_warning">导入数据将覆盖当前数据，是否继续？</string>
     <string name="about">关于</string>
-    <string name="about_app">关于应用</string>
+    <string name="about_app">开发者页</string>
     <string name="refresh_order">刷新顺序</string>
     <string name="order_refreshed">顺序已刷新</string>
     <string name="toggle_sort_order">切换排序</string>
@@ -147,6 +147,10 @@
     <string name="go_to_download">前往下载</string>
     <string name="cannot_open_link">无法打开链接</string>
     <string name="update_check_release_only">仅正式版支持检查更新</string>
+    <string name="app_version_title">应用版本</string>
+    <string name="app_version_format">%1$s（%2$d）</string>
+    <string name="git_log_title">Git 日志</string>
+    <string name="git_log_empty">暂无提交记录</string>
 
     <!-- 补充本地化文本 -->
     <string name="edit_event">编辑事件</string>

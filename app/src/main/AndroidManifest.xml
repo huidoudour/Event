@@ -54,6 +54,11 @@
             android:exported="false"
             android:label="@string/open_source_licenses" />
 
+        <activity
+            android:name=".ui.GitLogActivity"
+            android:exported="false"
+            android:label="@string/git_log_title" />
+
         <meta-data
             android:name="me.huidoudour.core.version"
             android:value="56" />

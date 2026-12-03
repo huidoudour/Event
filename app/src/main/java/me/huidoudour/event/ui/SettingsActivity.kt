@@ -125,6 +125,9 @@ class SettingsActivity : BaseActivity() {
                         onOpenLicenses = {
                             startActivity(Intent(this, OpenSourceLicensesActivity::class.java))
                         },
+                        onOpenGitLog = {
+                            startActivity(Intent(this, GitLogActivity::class.java))
+                        },
                         onExport = {
                             val installed = isFileManagerInstalled()
                             Log.d(TAG, "onExport: isFileManagerInstalled=$installed")

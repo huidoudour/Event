@@ -88,11 +88,12 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** 主界面之上叠加的子页面：设置 → 关于 / 开源许可 */
+/** 主界面之上叠加的子页面：设置 → 关于 / 开源许可 / Git 日志 */
 private enum class OverlayPage {
     Settings,
     Me,
     Licenses,
+    GitLog,
 }
 
 /** 视图切换前完整展示加载动画的时长：让 ContainedLoadingIndicator 走完一轮以上的几何旋转变形。 */
@@ -522,6 +523,9 @@ class MainActivity : BaseActivity() {
                                 onOpenLicenses = {
                                     pushOverlay(OverlayPage.Licenses)
                                 },
+                                onOpenGitLog = {
+                                    pushOverlay(OverlayPage.GitLog)
+                                },
                                 onExport = { exportData() },
                                 onImport = { importData() },
                                 isAscending = isAscending,
@@ -539,6 +543,8 @@ class MainActivity : BaseActivity() {
                             OverlayPage.Me -> MeScreenContent()
 
                             OverlayPage.Licenses -> OpenSourceLicensesScreenContent(onBack = requestBack)
+
+                            OverlayPage.GitLog -> GitLogScreenContent(onBack = requestBack)
                         }
                     }
                 }
