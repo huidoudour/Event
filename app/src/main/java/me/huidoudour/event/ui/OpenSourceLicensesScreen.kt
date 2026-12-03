@@ -66,7 +66,7 @@ private const val URL_LIFECYCLE = "https://developer.android.com/jetpack/android
 private const val URL_ROOM = "https://developer.android.com/jetpack/androidx/releases/room"
 private const val URL_MATERIAL = "https://github.com/material-components/material-components-android"
 private const val URL_MATERIALKOLOR = "https://github.com/jordond/materialkolor"
-// SQLite 官方仓库（Public Domain）；构建实际经 requery/sqlite-android fork 引入
+// SQLite 官方仓库（Public Domain）；构建实际使用项目内 lib-sqlite 模块编译的 SQLite 源码
 private const val URL_SQLITE = "https://github.com/sqlite/sqlite"
 private const val URL_COMPOSE_MARKDOWN = "https://github.com/jeziellago/compose-markdown"
 private const val URL_RXJAVA = "https://github.com/ReactiveX/RxJava"
@@ -193,7 +193,7 @@ fun OpenSourceLicensesScreenContent(onBack: () -> Unit) {
                     LicenseItem("AndroidX Room", "2.8.5", "Apache License 2.0", URL_ROOM, LIC_APACHE),
                     LicenseItem("Material Components for Android", "1.14.0", "Apache License 2.0", URL_MATERIAL, LIC_APACHE),
                     LicenseItem("MaterialKolor", "5.0.1", "MIT License", URL_MATERIALKOLOR, LIC_MIT_MATERIALKOLOR),
-                    LicenseItem("SQLite", "3.49.0 (via requery/sqlite-android)", "Public Domain", URL_SQLITE, LIC_SQLITE_PD),
+                    LicenseItem("SQLite", "3.53.4 (lib-sqlite 源码编译)", "Public Domain", URL_SQLITE, LIC_SQLITE_PD),
                     LicenseItem("Compose Markdown", "0.7.2", "MIT License", URL_COMPOSE_MARKDOWN, LIC_MIT_COMPOSE_MARKDOWN),
                     LicenseItem("RxJava", "3.1.12", "Apache License 2.0", URL_RXJAVA, LIC_APACHE),
                     LicenseItem("RxAndroid", "3.0.2", "Apache License 2.0", URL_RXANDROID, LIC_APACHE),

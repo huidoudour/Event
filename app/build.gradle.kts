@@ -8,8 +8,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val baseVersionName = "2.3"
-val backVersionCode = 168
+val baseVersionName = "2.5"
+val backVersionCode = 170
 
 fun Project.gitCommitCount(): Int = try {
     providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
@@ -126,7 +126,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    
+    packaging {
+        jniLibs {
+            excludes += "**/libandroidx.graphics.path.so"
+        }
+    }
     buildFeatures {
         compose = true
         resValues = true
@@ -218,8 +222,9 @@ dependencies {
     // implementation(libs.mt.data.files.provider)
     implementation(project(":lib-mtprovider"))
 
-    // SQLite Android - 增强版 SQLite 库
-    implementation(libs.sqlite.android)
+    // SQLite
+    // implementation("com.github.requery:sqlite-android:3.49.0")
+    implementation(project(":lib-sqlite"))
 
     // MaterialKolor - 动态取色
     // 排除 JetBrains Compose Multiplatform 传递依赖，避免与官方 androidx Compose 类同名冲突导致 AbstractMethodError
@@ -235,10 +240,5 @@ dependencies {
     implementation(libs.rxjava)
     implementation(libs.rxkotlin)
     implementation(libs.rxandroid)
-
-    val localSqliteFile = file("libs/android.aar")
-    if (localSqliteFile.exists()) {
-        debugImplementation(files(localSqliteFile))
-    }
 
 }

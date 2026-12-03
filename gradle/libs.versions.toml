@@ -15,7 +15,6 @@ activityCompose = "1.13.0"
 rxandroid = "3.0.2"
 rxkotlin = "3.0.1"
 rxjava = "3.1.12"
-sqliteAndroid = "3.49.0"
 materialkolor = "5.0.1"
 composeMarkdown = "0.7.3"
 uiautomator = "2.4.1"
@@ -48,7 +47,6 @@ compose-runtime-livedata = { group = "androidx.compose.runtime", name = "runtime
 rxandroid = { module = "io.reactivex.rxjava3:rxandroid", version.ref = "rxandroid" }
 rxjava = { module = "io.reactivex.rxjava3:rxjava", version.ref = "rxjava" }
 rxkotlin = { group = "io.reactivex.rxjava3", name = "rxkotlin", version.ref = "rxkotlin" }
-sqlite-android = { group = "com.github.requery", name = "sqlite-android", version.ref = "sqliteAndroid" }
 materialkolor = { group = "com.materialkolor", name = "material-kolor", version.ref = "materialkolor" }
 compose-markdown = { module = "com.github.jeziellago:compose-markdown", version.ref = "composeMarkdown" }
 uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
