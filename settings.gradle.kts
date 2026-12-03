@@ -30,5 +30,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Event"
 include(":app")
+include(":lib-sqlite")
 include(":lib-mtprovider")
 include(":baselineprofile")
