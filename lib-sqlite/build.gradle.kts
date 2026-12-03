@@ -16,12 +16,10 @@ android {
     defaultConfig {
         minSdk = 28
 
-        // 与 app 保持一致，只编入实际打包的 ABI，缩短 native 构建时间
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
 
-        // 库内 JNI 通过类名查找 org.sqlite 实现，消费方混淆时必须保留
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -51,9 +49,7 @@ android {
     }
 
     lint {
-        // 将警告视为警告，不作为错误
         warningsAsErrors = false
-        // 出现错误时终止构建
         abortOnError = true
         disable += setOf(
             "HardcodedText",           // 允许硬编码文本
@@ -66,7 +62,6 @@ android {
             "Overdraw",                // 允许过度绘制
             "UselessParent",           // 允许冗余父布局
             "Autofill",                // 不强制自动填充提示
-            "FragmentTagUsage",        // 允许使用fragment标签
             "GradleDependency",        // 不强制更新依赖
             "NewerVersionAvailable"    // 不强制更新到最新版本
         )

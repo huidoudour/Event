@@ -887,8 +887,11 @@ public final class SQLiteSession {
             case DatabaseUtils.STATEMENT_ABORT:
                 endTransaction(cancellationSignal);
                 return true;
+
+            default:
+                // 其余语句类型不在此处理，交由调用方的普通执行路径
+                return false;
         }
-        return false;
     }
 
     /**

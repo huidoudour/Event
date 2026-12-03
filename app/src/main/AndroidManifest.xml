@@ -62,6 +62,10 @@
         <meta-data
             android:name="me.huidoudour.core.version"
             android:value="56" />
+        <!-- 内置 SQLite 版本，与 lib-sqlite/src/main/jni/sqlite/sqlite3.h 的 SQLITE_VERSION 保持一致 -->
+        <meta-data
+            android:name="SQLiteVersion"
+            android:value="3.53.4" />
         <meta-data
             android:name="me.huidoudour.file.manager"
             android:value="true" />

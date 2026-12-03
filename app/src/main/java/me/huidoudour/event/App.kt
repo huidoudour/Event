@@ -1,6 +1,7 @@
 package me.huidoudour.event
 
 import android.app.Application
+import me.huidoudour.event.data.sqlite.SQLiteNative
 import me.huidoudour.event.util.LocaleHelper
 
 /**
@@ -14,6 +15,10 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 数据库统一使用项目内 lib-sqlite 编译的 libSQLite.so，
+        // 在任何数据库访问之前完成加载，避免遗漏原生库导致后台线程崩溃
+        SQLiteNative.ensureLoaded()
+        SQLiteNative.verifyInDebug(this)
         LocaleHelper.migrateLegacyLanguageIfNeeded(this)
     }
 }

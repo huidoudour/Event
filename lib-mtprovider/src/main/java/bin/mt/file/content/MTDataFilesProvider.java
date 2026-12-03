@@ -1,5 +1,6 @@
 package bin.mt.file.content;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ProviderInfo;
@@ -23,6 +24,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 public class MTDataFilesProvider extends DocumentsProvider {
     private static final String TAG = "MTDataFilesProvider";
@@ -62,6 +64,7 @@ public class MTDataFilesProvider extends DocumentsProvider {
     /**
      * @noinspection ALL
      */
+    @SuppressLint("SdCardPath") // 需按 /data/user/ 前缀推算 user_de 目录，无法用 Context API 替代
     @Override
     public void attachInfo(Context context, ProviderInfo info) {
         super.attachInfo(context, info);
@@ -338,7 +341,7 @@ public class MTDataFilesProvider extends DocumentsProvider {
             final String name = file.getName();
             final int lastDot = name.lastIndexOf('.');
             if (lastDot >= 0) {
-                final String extension = name.substring(lastDot + 1).toLowerCase();
+                final String extension = name.substring(lastDot + 1).toLowerCase(Locale.ROOT);
                 final String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
                 if (mime != null) return mime;
             }

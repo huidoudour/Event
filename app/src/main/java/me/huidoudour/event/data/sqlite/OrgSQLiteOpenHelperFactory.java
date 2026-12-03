@@ -11,7 +11,8 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper;
 public final class OrgSQLiteOpenHelperFactory implements SupportSQLiteOpenHelper.Factory {
 
     static {
-        System.loadLibrary("SQLite");
+        // 统一由 SQLiteNative 加载项目内 libSQLite.so，避免出现第二处加载入口
+        SQLiteNative.INSTANCE.ensureLoaded();
     }
 
     @Override
