@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
+import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
@@ -21,6 +22,7 @@ import androidx.core.os.LocaleListCompat
 object LocaleHelper {
     private const val PREFS_NAME = "locale_prefs"
     private const val KEY_LANGUAGE = "language"
+    private const val TAG = "LocaleHelper"
 
     // 支持的语言代码（标准国家+地区格式，与 res/values-* 资源目录一致）
     const val LANG_SYSTEM = "system"           // 跟随系统
@@ -70,9 +72,12 @@ object LocaleHelper {
         if (normalized == LANG_SYSTEM) return
         if (hasApplicationLocale(context)) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching {
+            // 迁移是尽力而为：写入失败（如系统拒绝）只记录日志，旧键已清除，不会重复迁移
+            try {
                 context.getSystemService(LocaleManager::class.java)?.applicationLocales =
                     LocaleList.forLanguageTags(toLanguageTag(normalized))
+            } catch (e: Exception) {
+                Log.w(TAG, "migrateLegacyLanguageIfNeeded: failed", e)
             }
         } else {
             // Android 12 及以下：写入 AppCompat，首个界面创建时自动持久化到 autoStoreLocales

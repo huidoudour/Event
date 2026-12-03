@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Subject
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Subject
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -523,7 +523,7 @@ fun EventLongClickMenu(
                         onClick = { onDismiss(); onEditTitle() }
                     )
                     LongClickMenuItem(
-                        icon = Icons.Outlined.Subject,
+                        icon = Icons.AutoMirrored.Outlined.Subject,
                         label = stringResource(R.string.edit_description),
                         modifier = Modifier.weight(1f),
                         enabled = !contentLocked,

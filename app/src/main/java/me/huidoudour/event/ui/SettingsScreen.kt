@@ -342,7 +342,7 @@ fun SettingsScreenContent(
             // ==================== 关于 ====================
             SettingGroup(titleRes = R.string.about) {
                 SettingsCard(
-                    iconRes = R.drawable.ic_version,
+                    iconRes = R.drawable.ic_butterfly,
                     titleRes = R.string.about_app,
                     onClick = onAboutDeveloper,
                     modifier = Modifier.padding(horizontal = 12.dp),
