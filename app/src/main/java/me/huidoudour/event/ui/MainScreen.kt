@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -367,52 +368,66 @@ fun MainScreenContent(
                             }
                         }
                         val horizontalScrollState = rememberScrollState()
-                        Box(
+                        // 内容宽度取「各列之和」与视口宽度中的较大值：行宽跟随它后，
+                        // 整行（含右侧留白）都能响应点击，而不是只有文字所在的窄条可点。
+                        BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(start = 6.dp, end = 6.dp, bottom = 16.dp)
-                                .horizontalScroll(horizontalScrollState)
                         ) {
-                            Card(
+                            val contentWidth = calculateTableContentWidth(colWidths, isMultiSelectMode)
+                                .coerceAtLeast(maxWidth)
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxHeight()
-                                    .wrapContentWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    .fillMaxSize()
+                                    .horizontalScroll(horizontalScrollState)
                             ) {
-                                Column(
+                                Card(
                                     modifier = Modifier
                                         .fillMaxHeight()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .width(contentWidth),
+                                    shape = RoundedCornerShape(12.dp),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
-                                    // 表头 — primary 背景，跟随主题色
-                                    TableHeaderRow(
-                                        isMultiSelectMode = isMultiSelectMode,
-                                        isAllSelected = selectedIds.size == events.size && events.isNotEmpty(),
-                                        onToggleSelectAll = { onSelectAll() },
-                                        colWidths = colWidths
-                                    )
-                                    // 数据行 — 交替背景
-                                    LazyColumn(
-                                        state = tableListState,
-                                        modifier = Modifier.fillMaxHeight()
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .clip(RoundedCornerShape(12.dp))
                                     ) {
-                                        itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
-                                            TableRow(
-                                                event = event,
-                                                isMultiSelectMode = isMultiSelectMode,
-                                                isSelected = selectedIds.contains(event.id),
-                                                isEvenRow = index % 2 == 0,
-                                                onClick = {
-                                                    if (isMultiSelectMode) onToggleSelection(event.id)
-                                                    else onEventClick(event)
-                                                },
-                                                onLongClick = { onEventLongClick(event) },
-                                                colWidths = colWidths,
-                                                dateFormat = tableDateFormat
-                                            )
+                                        // 表头 — primary 背景，跟随主题色
+                                        TableHeaderRow(
+                                            isMultiSelectMode = isMultiSelectMode,
+                                            isAllSelected = selectedIds.size == events.size && events.isNotEmpty(),
+                                            onToggleSelectAll = { onSelectAll() },
+                                            colWidths = colWidths,
+                                            modifier = Modifier.width(contentWidth)
+                                        )
+                                        // 数据行 — 交替背景；weight 占满表头之外的剩余高度，
+                                        // 否则 fillMaxHeight 会按整个父高度测量、底部被裁掉一截，滑到底也看不到最后几行
+                                        LazyColumn(
+                                            state = tableListState,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f)
+                                        ) {
+                                            itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
+                                                TableRow(
+                                                    event = event,
+                                                    isMultiSelectMode = isMultiSelectMode,
+                                                    isSelected = selectedIds.contains(event.id),
+                                                    isEvenRow = index % 2 == 0,
+                                                    onClick = {
+                                                        if (isMultiSelectMode) onToggleSelection(event.id)
+                                                        else onEventClick(event)
+                                                    },
+                                                    onLongClick = { onEventLongClick(event) },
+                                                    colWidths = colWidths,
+                                                    dateFormat = tableDateFormat,
+                                                    modifier = Modifier.width(contentWidth)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -550,9 +565,10 @@ private fun EventCard(
                     Checkbox(
                         checked = isSelected,
                         onCheckedChange = { onClick() },
+                        // padding 必须在 size 外层：反过来写会把内容区压窄，复选框变形且难点击
                         modifier = Modifier
-                            .size(24.dp)
                             .padding(end = 12.dp)
+                            .size(24.dp)
                     )
                 }
                 // 标题和时间保持稳定；只有描述区增减时播放展开/收起，并让卡片高度同步过度。
@@ -631,13 +647,14 @@ private fun TableHeaderRow(
     isMultiSelectMode: Boolean,
     isAllSelected: Boolean,
     onToggleSelectAll: () -> Unit,
-    colWidths: TableColumnWidths
+    colWidths: TableColumnWidths,
+    modifier: Modifier = Modifier
 ) {
     val headerBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     val headerFg = MaterialTheme.colorScheme.onPrimaryContainer
     Surface(
         color = headerBg,
-        modifier = Modifier.wrapContentWidth()
+        modifier = modifier
     ) {
         Row(
             modifier = Modifier.padding(vertical = 8.dp),
@@ -647,7 +664,10 @@ private fun TableHeaderRow(
                 Checkbox(
                     checked = isAllSelected,
                     onCheckedChange = { onToggleSelectAll() },
-                    modifier = Modifier.size(18.dp).padding(start = 12.dp, end = 8.dp),
+                    // padding 必须在 size 外层：反过来写会把内容区压成 0，复选框不可见也点不到
+                    modifier = Modifier
+                        .padding(start = 8.dp, end = 8.dp)
+                        .size(20.dp),
                     colors = CheckboxDefaults.colors(
                         checkmarkColor = headerFg,
                         uncheckedColor = headerFg.copy(alpha = 0.7f)
@@ -726,7 +746,8 @@ private fun TableRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     colWidths: TableColumnWidths,
-    dateFormat: SimpleDateFormat
+    dateFormat: SimpleDateFormat,
+    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -741,8 +762,7 @@ private fun TableRow(
     }
 
     Surface(
-        modifier = Modifier
-            .wrapContentWidth()
+        modifier = modifier
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(),
@@ -761,7 +781,10 @@ private fun TableRow(
                 Checkbox(
                     checked = isSelected,
                     onCheckedChange = { onClick() },
-                    modifier = Modifier.size(18.dp).padding(start = 8.dp, end = 8.dp)
+                    // padding 必须在 size 外层：反过来写会把内容区压成 0，复选框不可见也点不到
+                    modifier = Modifier
+                        .padding(start = 8.dp, end = 8.dp)
+                        .size(20.dp)
                 )
             }
             // ID — 居中对齐
@@ -845,6 +868,15 @@ data class TableColumnWidths(
     val time: Dp,
     val status: Dp,
 )
+
+/** 表格内容总宽：各列之和；多选模式下再加上行首复选框（20dp + 左右各 8dp 内边距，共 36dp） */
+private fun calculateTableContentWidth(
+    colWidths: TableColumnWidths,
+    isMultiSelectMode: Boolean
+): Dp {
+    val columns = colWidths.id + colWidths.title + colWidths.desc + colWidths.time + colWidths.status
+    return if (isMultiSelectMode) columns + 36.dp else columns
+}
 
 /** 根据数据内容计算各列宽度（每字符 ≈8dp，取 min 下限 + 数据最长值，并以 max 上限截断）
  *  单元格本身已有 2 行省略/分号换行，列宽无需随最长文本无限增长 */

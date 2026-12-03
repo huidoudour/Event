@@ -1,6 +1,5 @@
 package me.huidoudour.event.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,8 +29,11 @@ import me.huidoudour.event.R
 /**
  * Git 日志页面（参考 Installer 的 ChangelogScreen）：
  * 读取构建时由 generateGitLog 生成的 assets/git_commits.md。
- * 用轻量文本解析替代完整 Markdown 渲染，避免列表滚动卡顿：
- * 每个提交为一个独立块，块内单行不换行、可独立横向滑动。
+ * 用轻量文本解析替代完整 Markdown 渲染，避免列表滚动卡顿。
+ *
+ * 提交块内的长文本一律自动换行：块内不能挂 horizontalScroll——它是 LazyColumn
+ * 的后代节点，会在 Main pass 里比列表更早拿到触摸事件，手指略微斜滑就被横向滚动
+ * 抢走，垂直滑动因此表现为「滑不动」。换行后整个页面只有列表一个滚动手势。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +99,7 @@ fun GitLogScreenContent(onBack: () -> Unit) {
 }
 
 /**
- * 单个提交块：单行不换行、可横向滑动的文本（无卡片包裹，与参考实现一致）
+ * 单个提交块：文本自动换行（无卡片包裹，与参考实现一致）
  */
 @Composable
 private fun CommitBlock(
@@ -109,21 +110,18 @@ private fun CommitBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
             .padding(top = if (index == 0) 0.dp else 12.dp, bottom = 8.dp)
     ) {
         Text(
             text = block.header,
             fontWeight = FontWeight.Bold,
-            color = textColor,
-            softWrap = false
+            color = textColor
         )
         Spacer(modifier = Modifier.height(4.dp))
         block.items.forEach { item ->
             Text(
                 text = "• $item",
                 color = textColor,
-                softWrap = false,
                 modifier = Modifier.padding(vertical = 2.dp)
             )
         }

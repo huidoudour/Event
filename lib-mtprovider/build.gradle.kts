@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace = "cn.mt2.datafilesprovider"
+    ndkVersion = "30.0.14904198"
     buildToolsVersion = "37.0.0"
     compileSdk {
         version = release(37) {

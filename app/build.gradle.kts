@@ -59,7 +59,7 @@ tasks.matching { it.name.startsWith("assemble") || it.name.startsWith("bundle") 
 
 android {
     namespace = "me.huidoudour.event"
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "30.0.14904198"
     buildToolsVersion = "37.0.0"
     compileSdk {
         version = release(37) {
