@@ -61,7 +61,18 @@ jobs:
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
-    
+
+    - name: Accept Android SDK licenses and install NDK
+      run: |
+        SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        # 接受全部 SDK 许可，否则 AGP 自动安装 NDK 时会因许可未接受而失败
+        yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+        # 预装与 Gradle 配置一致的 NDK 版本（lib-sqlite / lib-mtprovider 编译原生库需要）
+        NDK_VERSION=$(sed -n 's/.*ndkVersion = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)
+        if [ -n "$NDK_VERSION" ]; then
+          "$SDKMANAGER" "ndk;${NDK_VERSION}" > /dev/null
+        fi
+
     - name: Create release keystore file
       run: |
         echo "${{ secrets.SIGN_KEY_STORE_B64 }}" | base64 -d > sign_key
