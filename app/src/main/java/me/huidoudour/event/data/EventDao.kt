@@ -16,6 +16,10 @@ interface EventDao {
     @Query("SELECT * FROM events ORDER BY updatedAt DESC")
     fun getAllEventsSync(): List<Event>
 
+    /** 按 id 同步查询单个事件（常驻通知后台刷新使用，必须在后台线程调用） */
+    @Query("SELECT * FROM events WHERE id = :id LIMIT 1")
+    fun getEventByIdSync(id: Long): Event?
+
     @Query("SELECT * FROM events ORDER BY eventTime ASC, id ASC")
     fun getEventsByTimeAscending(): LiveData<List<Event>>
 

@@ -179,6 +179,16 @@ class MainActivity : BaseActivity() {
         )[EventViewModel::class.java]
         dataHelper = DataImportExportHelper(this)
 
+        // 常驻通知仍有效时重排刷新链：部分 ROM 深度休眠/清理后台会清除应用闹钟，
+        // 打开应用时补偿重排，避免通知停止自动刷新后被折叠为「过时通知」。
+        // 通知状态检查涉及系统 IPC，放后台执行，不拖慢冷启动首帧
+        Single.fromCallable { OngoingEventNotification.rescheduleIfActive(applicationContext) }
+            .subscribeOn(Schedulers.io())
+            .subscribeBy(
+                onError = { e -> Log.e(TAG, "reschedule ongoing notification failed", e) }
+            )
+            .addTo(disposables)
+
         setContent {
             EventTheme(
                 themeColor = ThemeHelper.getThemeColor(this),

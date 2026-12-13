@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 常驻通知（Android 13+ 运行时申请） -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 常驻通知定时刷新：MIUI/HyperOS 会折叠长时间未更新的通知，需按间隔重新 notify -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- 重启/应用更新后恢复常驻通知的刷新链 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <queries>
         <package android:name="me.huidoudour.file.manager" />
     </queries>
@@ -79,6 +83,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- 常驻通知定时刷新：重新 notify 保持通知新鲜，避免被 ROM 折叠为「过时通知」 -->
+        <receiver
+            android:name=".util.OngoingNotificationRefreshReceiver"
+            android:exported="false" />
+
+        <!-- 开机/时间变更/应用更新后恢复常驻通知（系统会清除通知与闹钟） -->
+        <receiver
+            android:name=".util.OngoingNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Android 12 及以下：由 AppCompat 自动持久化应用语言设置（Android 13+ 由系统 LocaleManager 管理） -->
         <service
