@@ -69,5 +69,5 @@ jobs:
           # 直接复用 AGP 生成的产物名（内含 versionName 与 versionCode），不在工作流里重复维护版本号
           name: ${{ steps.apk.outputs.name }}
           path: ${{ steps.apk.outputs.path }}
-          retention-days: 14
+          retention-days: 7
           if-no-files-found: error

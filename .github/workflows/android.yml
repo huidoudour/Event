@@ -94,6 +94,7 @@ jobs:
         name: Event-${{ steps.app_info.outputs.base_version }}-${{ steps.short_hash.outputs.hash }}
         # 上传 release 输出目录下的全部产物：APK、baselineProfiles 文件夹、output-metadata.json
         path: app/build/outputs/apk/release/
+        retention-days: 30
         if-no-files-found: error
     
     - name: Clean up keystore
