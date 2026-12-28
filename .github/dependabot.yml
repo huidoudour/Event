@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0  # 设为 0 禁用该生态的 Dependabot PR，配置保留
     schedule:
       interval: daily
       time: "12:00"  # UTC 12:00 = 北京时间 20:00
@@ -10,6 +11,7 @@ updates:
 
   - package-ecosystem: gradle
     directory: /
+    open-pull-requests-limit: 0  # 设为 0 禁用该生态的 Dependabot PR，配置保留
     schedule:
       interval: daily
       time: "12:00"  # UTC 12:00 = 北京时间 20:00
